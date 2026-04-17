@@ -236,11 +236,9 @@ function UserRow({
       </TableCell>
       <TableCell>
         {active ? (
-          <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20">
-            Active
-          </Badge>
+          <Badge variant="secondary">Active</Badge>
         ) : (
-          <Badge variant="secondary" className="bg-muted text-muted-foreground">
+          <Badge variant="outline" className="text-muted-foreground">
             Deactivated
           </Badge>
         )}

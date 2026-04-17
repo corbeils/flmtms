@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Package, Plus, LogOut, Truck } from "lucide-react";
+import { LayoutDashboard, Package, Plus, LogOut, Truck, Users } from "lucide-react";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import appCss from "../styles.css?url";
 
 const PUBLIC_ROUTES = ["/auth"];
@@ -82,6 +83,7 @@ function RootComponent() {
 
 function AppShell() {
   const { user, loading, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const location = useLocation();
   const router = useRouter();
   const isPublic = PUBLIC_ROUTES.some((r) => location.pathname.startsWith(r));
@@ -124,6 +126,9 @@ function AppShell() {
           <SidebarLink to="/" icon={<LayoutDashboard className="h-4 w-4" />} label="Dashboard" />
           <SidebarLink to="/shipments" icon={<Package className="h-4 w-4" />} label="Shipments" />
           <SidebarLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New shipment" />
+          {isAdmin && (
+            <SidebarLink to="/users" icon={<Users className="h-4 w-4" />} label="Users" />
+          )}
         </nav>
         <div className="p-3 border-t border-sidebar-border">
           <div className="px-3 py-2 text-xs text-sidebar-foreground/60 truncate">{user.email}</div>
