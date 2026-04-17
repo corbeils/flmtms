@@ -16,7 +16,7 @@ import {
 
 export const Route = createFileRoute("/shipments/")({
   component: ShipmentsList,
-  head: () => ({ meta: [{ title: "Shipments — Cargo TMS" }] }),
+  head: () => ({ meta: [{ title: "Shipments — FIVES LINÉ TMS" }] }),
 });
 
 interface Row {

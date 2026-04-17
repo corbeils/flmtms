@@ -9,7 +9,7 @@ import { CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStat
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
-  head: () => ({ meta: [{ title: "Dashboard — Cargo TMS" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — FIVES LINÉ TMS" }] }),
 });
 
 interface ShipmentRow {

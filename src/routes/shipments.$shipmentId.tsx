@@ -18,7 +18,7 @@ import {
 
 export const Route = createFileRoute("/shipments/$shipmentId")({
   component: ShipmentDetail,
-  head: ({ params }) => ({ meta: [{ title: `Shipment ${params.shipmentId.slice(0, 8)} — Cargo TMS` }] }),
+  head: ({ params }) => ({ meta: [{ title: `Shipment ${params.shipmentId.slice(0, 8)} — FIVES LINÉ TMS` }] }),
 });
 
 interface Shipment {

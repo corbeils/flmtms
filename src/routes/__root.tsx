@@ -35,7 +35,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Cargo TMS — Manufacturing Transport Management" },
+      { title: "FIVES LINÉ TMS — Manufacturing Transport Management" },
       { name: "description", content: "Track and manage shipments across FedEx, UPS, FedEx Freight, Clasquin and Transport BTI." },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
@@ -110,7 +110,7 @@ function AppShell() {
             <Truck className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-semibold tracking-tight">Cargo TMS</div>
+            <div className="text-sm font-semibold tracking-tight">FIVES LINÉ TMS</div>
             <div className="text-xs text-sidebar-foreground/60">Transport control</div>
           </div>
         </div>
@@ -139,7 +139,7 @@ function AppShell() {
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
             <Truck className="h-4 w-4" />
           </div>
-          <span className="font-semibold tracking-tight">Cargo TMS</span>
+          <span className="font-semibold tracking-tight">FIVES LINÉ TMS</span>
         </Link>
         <Button variant="ghost" size="sm" className="text-sidebar-foreground" onClick={() => signOut()}>
           <LogOut className="h-4 w-4" />
