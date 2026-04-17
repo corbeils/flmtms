@@ -6,7 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, RefreshCw } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { syncAllUpsTracking } from "@/lib/ups.functions";
+import { toast } from "sonner";
 import {
   CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
@@ -43,21 +46,39 @@ function ShipmentsList() {
   const [carrier, setCarrier] = useState<string>("all");
   const [mode, setMode] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshAll = useServerFn(syncAllUpsTracking);
+
+  async function reload() {
+    const { data } = await supabase
+      .from("shipments")
+      .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
+      .order("created_at", { ascending: false });
+    setRows(data ?? []);
+  }
 
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const { data } = await supabase
-        .from("shipments")
-        .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
-        .order("created_at", { ascending: false });
-      if (mounted) {
-        setRows(data ?? []);
-        setLoading(false);
-      }
+      await reload();
+      if (mounted) setLoading(false);
     })();
     return () => { mounted = false; };
   }, []);
+
+  async function handleRefreshUps() {
+    setRefreshing(true);
+    try {
+      const res = await refreshAll({ data: undefined });
+      toast.success(`Refreshed ${res.ok}/${res.total} UPS shipments — ${res.newEvents} new event${res.newEvents === 1 ? "" : "s"}`);
+      if (res.failed > 0) toast.warning(`${res.failed} failed to sync`);
+      await reload();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Refresh failed");
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -84,9 +105,15 @@ function ShipmentsList() {
           <h1 className="text-3xl font-semibold tracking-tight">Shipments</h1>
           <p className="text-muted-foreground text-sm mt-1">{rows.length} total · {filtered.length} shown</p>
         </div>
-        <Button asChild>
-          <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={handleRefreshUps} disabled={refreshing}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
+            {refreshing ? "Refreshing…" : "Refresh UPS"}
+          </Button>
+          <Button asChild>
+            <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
+          </Button>
+        </div>
       </header>
 
       <Card className="p-4">

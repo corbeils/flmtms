@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { syncUpsShipment } from "@/lib/ups-sync.server";
+import { syncUpsShipment, syncAllActiveUpsShipments } from "@/lib/ups-sync.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const syncShipmentTracking = createServerFn({ method: "POST" })
@@ -21,4 +21,16 @@ export const syncShipmentTracking = createServerFn({ method: "POST" })
     if (!shipment) throw new Error("Shipment not found");
     const result = await syncUpsShipment(shipment as { id: string; reference: string; tracking_number: string | null; carrier: string });
     return result;
+  });
+
+export const syncAllUpsTracking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const results = await syncAllActiveUpsShipments();
+    return {
+      total: results.length,
+      ok: results.filter((r) => r.ok).length,
+      failed: results.filter((r) => !r.ok).length,
+      newEvents: results.reduce((s, r) => s + r.newEvents, 0),
+    };
   });
