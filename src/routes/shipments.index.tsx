@@ -1,0 +1,177 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Search } from "lucide-react";
+import {
+  CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
+  CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
+  type Carrier, type ShipmentMode, type ShipmentStatus,
+} from "@/lib/shipment-meta";
+
+export const Route = createFileRoute("/shipments/")({
+  component: ShipmentsList,
+  head: () => ({ meta: [{ title: "Shipments — Cargo TMS" }] }),
+});
+
+interface Row {
+  id: string;
+  reference: string;
+  customer_name: string | null;
+  po_number: string | null;
+  tracking_number: string | null;
+  carrier: Carrier;
+  mode: ShipmentMode;
+  status: ShipmentStatus;
+  origin_city: string | null;
+  destination_city: string | null;
+  ship_date: string | null;
+  estimated_delivery: string | null;
+}
+
+function ShipmentsList() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [q, setQ] = useState("");
+  const [carrier, setCarrier] = useState<string>("all");
+  const [mode, setMode] = useState<string>("all");
+  const [status, setStatus] = useState<string>("all");
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { data } = await supabase
+        .from("shipments")
+        .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery")
+        .order("created_at", { ascending: false });
+      if (mounted) {
+        setRows(data ?? []);
+        setLoading(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (carrier !== "all" && r.carrier !== carrier) return false;
+      if (mode !== "all" && r.mode !== mode) return false;
+      if (status !== "all" && r.status !== status) return false;
+      if (!term) return true;
+      return (
+        r.reference.toLowerCase().includes(term) ||
+        r.customer_name?.toLowerCase().includes(term) ||
+        r.po_number?.toLowerCase().includes(term) ||
+        r.tracking_number?.toLowerCase().includes(term) ||
+        r.origin_city?.toLowerCase().includes(term) ||
+        r.destination_city?.toLowerCase().includes(term)
+      );
+    });
+  }, [rows, q, carrier, mode, status]);
+
+  return (
+    <div className="px-6 md:px-10 py-8 space-y-6 max-w-[1400px] mx-auto">
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Shipments</h1>
+          <p className="text-muted-foreground text-sm mt-1">{rows.length} total · {filtered.length} shown</p>
+        </div>
+        <Button asChild>
+          <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
+        </Button>
+      </header>
+
+      <Card className="p-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-4 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ref, PO, tracking, city…" className="pl-9" />
+          </div>
+          <FilterSelect value={carrier} onChange={setCarrier} options={CARRIER_OPTIONS} labels={CARRIER_LABEL} placeholder="All carriers" />
+          <FilterSelect value={mode} onChange={setMode} options={MODE_OPTIONS} labels={MODE_LABEL} placeholder="All modes" />
+          <FilterSelect value={status} onChange={setStatus} options={STATUS_OPTIONS} labels={STATUS_LABEL} placeholder="All statuses" />
+        </div>
+      </Card>
+
+      <Card className="p-0 overflow-hidden">
+        {loading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>
+        ) : filtered.length === 0 ? (
+          <div className="p-12 text-center">
+            <p className="text-sm text-muted-foreground">No shipments match your filters.</p>
+          </div>
+        ) : (
+          <>
+            <div className="hidden lg:grid grid-cols-12 px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground border-b bg-muted/40">
+              <div className="col-span-2">Reference</div>
+              <div className="col-span-2">Customer / PO</div>
+              <div className="col-span-2">Carrier · Mode</div>
+              <div className="col-span-3">Route</div>
+              <div className="col-span-2">Dates</div>
+              <div className="col-span-1 text-right">Status</div>
+            </div>
+            <div className="divide-y">
+              {filtered.map((r) => (
+                <Link key={r.id} to="/shipments/$shipmentId" params={{ shipmentId: r.id }} className="block hover:bg-muted/40 transition-colors">
+                  <div className="px-6 py-4 grid grid-cols-12 gap-3 items-center text-sm">
+                    <div className="col-span-12 lg:col-span-2">
+                      <div className="font-mono font-medium">{r.reference}</div>
+                      {r.tracking_number && <div className="text-xs text-muted-foreground font-mono truncate">{r.tracking_number}</div>}
+                    </div>
+                    <div className="col-span-6 lg:col-span-2">
+                      <div className="truncate">{r.customer_name ?? "—"}</div>
+                      <div className="text-xs text-muted-foreground truncate">{r.po_number ? `PO ${r.po_number}` : ""}</div>
+                    </div>
+                    <div className="col-span-6 lg:col-span-2">
+                      <Badge variant="muted">{CARRIER_LABEL[r.carrier]}</Badge>
+                      <div className="text-xs text-muted-foreground mt-1">{MODE_LABEL[r.mode]}</div>
+                    </div>
+                    <div className="col-span-6 lg:col-span-3 truncate">
+                      {r.origin_city ?? "—"} → {r.destination_city ?? "—"}
+                    </div>
+                    <div className="col-span-3 lg:col-span-2 text-xs text-muted-foreground">
+                      <div>Ship: {r.ship_date ? new Date(r.ship_date).toLocaleDateString() : "—"}</div>
+                      <div>ETA: {r.estimated_delivery ? new Date(r.estimated_delivery).toLocaleDateString() : "—"}</div>
+                    </div>
+                    <div className="col-span-3 lg:col-span-1 flex lg:justify-end">
+                      <Badge variant={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function FilterSelect<T extends string>({
+  value, onChange, options, labels, placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: [T, string][];
+  labels: Record<T, string>;
+  placeholder: string;
+}) {
+  return (
+    <div className="md:col-span-2">
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{placeholder}</SelectItem>
+          {options.map(([v]) => (
+            <SelectItem key={v} value={v}>{labels[v]}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
