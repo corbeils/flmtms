@@ -193,7 +193,7 @@ export async function syncUpsShipment(shipment: {
       latestStatus = mapUpsStatus(pkg.currentStatus.type, pkg.currentStatus.code, pkg.currentStatus.description);
     }
 
-    const update: Record<string, unknown> = {
+    const update: Database["public"]["Tables"]["shipments"]["Update"] = {
       last_tracked_at: new Date().toISOString(),
       last_tracking_error: null,
       last_tracking_status: pkg.currentStatus?.description || latestStatus || null,
