@@ -3,9 +3,10 @@ import { useEffect } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Package, Plus, LogOut, Truck, Users } from "lucide-react";
+import { LayoutDashboard, Package, Plus, LogOut, Users } from "lucide-react";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import appCss from "../styles.css?url";
+import fivesLogo from "@/assets/fives-logo.png";
 
 const PUBLIC_ROUTES = ["/auth"];
 
@@ -113,10 +114,8 @@ function AppShell() {
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
       <aside className="hidden md:flex md:w-64 flex-col bg-sidebar text-sidebar-foreground">
-        <div className="flex items-center gap-2 px-6 py-5 border-b border-sidebar-border">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-            <Truck className="h-5 w-5" />
-          </div>
+        <div className="flex items-center gap-3 px-6 py-5 border-b border-sidebar-border">
+          <img src={fivesLogo} alt="Fives" className="h-10 w-10 object-contain" />
           <div>
             <div className="text-sm font-semibold tracking-tight">FIVES LINÉ TMS</div>
             <div className="text-xs text-sidebar-foreground/60">Transport control</div>
@@ -147,9 +146,7 @@ function AppShell() {
       {/* Mobile top bar */}
       <div className="md:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between bg-sidebar text-sidebar-foreground px-4 py-3 border-b border-sidebar-border">
         <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-            <Truck className="h-4 w-4" />
-          </div>
+          <img src={fivesLogo} alt="Fives" className="h-8 w-8 object-contain" />
           <span className="font-semibold tracking-tight">FIVES LINÉ TMS</span>
         </Link>
         <Button variant="ghost" size="sm" className="text-sidebar-foreground" onClick={() => signOut()}>
