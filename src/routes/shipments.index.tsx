@@ -10,6 +10,7 @@ import { Plus, Search } from "lucide-react";
 import {
   CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
+  API_TRACKED_CARRIERS, formatRelativeTime,
   type Carrier, type ShipmentMode, type ShipmentStatus,
 } from "@/lib/shipment-meta";
 
@@ -31,6 +32,8 @@ interface Row {
   destination_city: string | null;
   ship_date: string | null;
   estimated_delivery: string | null;
+  last_tracked_at: string | null;
+  last_tracking_error: string | null;
 }
 
 function ShipmentsList() {
@@ -46,7 +49,7 @@ function ShipmentsList() {
     (async () => {
       const { data } = await supabase
         .from("shipments")
-        .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery")
+        .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
         .order("created_at", { ascending: false });
       if (mounted) {
         setRows(data ?? []);
@@ -111,39 +114,59 @@ function ShipmentsList() {
               <div className="col-span-2">Reference</div>
               <div className="col-span-2">Customer / PO</div>
               <div className="col-span-2">Carrier · Mode</div>
-              <div className="col-span-3">Route</div>
+              <div className="col-span-2">Route</div>
               <div className="col-span-2">Dates</div>
+              <div className="col-span-1">Synced</div>
               <div className="col-span-1 text-right">Status</div>
             </div>
             <div className="divide-y">
-              {filtered.map((r) => (
-                <Link key={r.id} to="/shipments/$shipmentId" params={{ shipmentId: r.id }} className="block hover:bg-muted/40 transition-colors">
-                  <div className="px-6 py-4 grid grid-cols-12 gap-3 items-center text-sm">
-                    <div className="col-span-12 lg:col-span-2">
-                      <div className="font-mono font-medium">{r.reference}</div>
-                      {r.tracking_number && <div className="text-xs text-muted-foreground font-mono truncate">{r.tracking_number}</div>}
+              {filtered.map((r) => {
+                const apiTracked = API_TRACKED_CARRIERS.has(r.carrier) && !!r.tracking_number;
+                return (
+                  <Link key={r.id} to="/shipments/$shipmentId" params={{ shipmentId: r.id }} className="block hover:bg-muted/40 transition-colors">
+                    <div className="px-6 py-4 grid grid-cols-12 gap-3 items-center text-sm">
+                      <div className="col-span-12 lg:col-span-2">
+                        <div className="font-mono font-medium">{r.reference}</div>
+                        {r.tracking_number && <div className="text-xs text-muted-foreground font-mono truncate">{r.tracking_number}</div>}
+                      </div>
+                      <div className="col-span-6 lg:col-span-2">
+                        <div className="truncate">{r.customer_name ?? "—"}</div>
+                        <div className="text-xs text-muted-foreground truncate">{r.po_number ? `PO ${r.po_number}` : ""}</div>
+                      </div>
+                      <div className="col-span-6 lg:col-span-2">
+                        <Badge variant="muted">{CARRIER_LABEL[r.carrier]}</Badge>
+                        <div className="text-xs text-muted-foreground mt-1">{MODE_LABEL[r.mode]}</div>
+                      </div>
+                      <div className="col-span-6 lg:col-span-2 truncate">
+                        {r.origin_city ?? "—"} → {r.destination_city ?? "—"}
+                      </div>
+                      <div className="col-span-3 lg:col-span-2 text-xs text-muted-foreground">
+                        <div>Ship: {r.ship_date ? new Date(r.ship_date).toLocaleDateString() : "—"}</div>
+                        <div>ETA: {r.estimated_delivery ? new Date(r.estimated_delivery).toLocaleDateString() : "—"}</div>
+                      </div>
+                      <div className="col-span-6 lg:col-span-1">
+                        {apiTracked ? (
+                          r.last_tracking_error ? (
+                            <Badge variant="destructive" title={r.last_tracking_error}>Sync error</Badge>
+                          ) : r.last_tracked_at ? (
+                            <div>
+                              <Badge variant="info">Auto</Badge>
+                              <div className="text-xs text-muted-foreground mt-1">{formatRelativeTime(r.last_tracked_at)}</div>
+                            </div>
+                          ) : (
+                            <Badge variant="muted">Pending</Badge>
+                          )
+                        ) : (
+                          <Badge variant="muted">Manual</Badge>
+                        )}
+                      </div>
+                      <div className="col-span-3 lg:col-span-1 flex lg:justify-end">
+                        <Badge variant={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                      </div>
                     </div>
-                    <div className="col-span-6 lg:col-span-2">
-                      <div className="truncate">{r.customer_name ?? "—"}</div>
-                      <div className="text-xs text-muted-foreground truncate">{r.po_number ? `PO ${r.po_number}` : ""}</div>
-                    </div>
-                    <div className="col-span-6 lg:col-span-2">
-                      <Badge variant="muted">{CARRIER_LABEL[r.carrier]}</Badge>
-                      <div className="text-xs text-muted-foreground mt-1">{MODE_LABEL[r.mode]}</div>
-                    </div>
-                    <div className="col-span-6 lg:col-span-3 truncate">
-                      {r.origin_city ?? "—"} → {r.destination_city ?? "—"}
-                    </div>
-                    <div className="col-span-3 lg:col-span-2 text-xs text-muted-foreground">
-                      <div>Ship: {r.ship_date ? new Date(r.ship_date).toLocaleDateString() : "—"}</div>
-                      <div>ETA: {r.estimated_delivery ? new Date(r.estimated_delivery).toLocaleDateString() : "—"}</div>
-                    </div>
-                    <div className="col-span-3 lg:col-span-1 flex lg:justify-end">
-                      <Badge variant={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </>
         )}

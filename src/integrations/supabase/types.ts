@@ -46,30 +46,36 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          external_event_id: string | null
           id: string
           location: string | null
           occurred_at: string
           shipment_id: string
+          source: Database["public"]["Enums"]["event_source"]
           status: Database["public"]["Enums"]["shipment_status"]
         }
         Insert: {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          external_event_id?: string | null
           id?: string
           location?: string | null
           occurred_at?: string
           shipment_id: string
+          source?: Database["public"]["Enums"]["event_source"]
           status: Database["public"]["Enums"]["shipment_status"]
         }
         Update: {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          external_event_id?: string | null
           id?: string
           location?: string | null
           occurred_at?: string
           shipment_id?: string
+          source?: Database["public"]["Enums"]["event_source"]
           status?: Database["public"]["Enums"]["shipment_status"]
         }
         Relationships: [
@@ -102,6 +108,9 @@ export type Database = {
           id: string
           incoterms: string | null
           internal_order_ref: string | null
+          last_tracked_at: string | null
+          last_tracking_error: string | null
+          last_tracking_status: string | null
           length_cm: number | null
           mode: Database["public"]["Enums"]["shipment_mode"]
           notes: string | null
@@ -142,6 +151,9 @@ export type Database = {
           id?: string
           incoterms?: string | null
           internal_order_ref?: string | null
+          last_tracked_at?: string | null
+          last_tracking_error?: string | null
+          last_tracking_status?: string | null
           length_cm?: number | null
           mode: Database["public"]["Enums"]["shipment_mode"]
           notes?: string | null
@@ -182,6 +194,9 @@ export type Database = {
           id?: string
           incoterms?: string | null
           internal_order_ref?: string | null
+          last_tracked_at?: string | null
+          last_tracking_error?: string | null
+          last_tracking_status?: string | null
           length_cm?: number | null
           mode?: Database["public"]["Enums"]["shipment_mode"]
           notes?: string | null
@@ -248,6 +263,7 @@ export type Database = {
         | "clasquin"
         | "transport_bti"
         | "other"
+      event_source: "manual" | "fedex_api" | "ups_api" | "system"
       shipment_mode: "courier" | "ltl" | "ftl" | "lcl" | "fcl"
       shipment_status:
         | "draft"
@@ -395,6 +411,7 @@ export const Constants = {
         "transport_bti",
         "other",
       ],
+      event_source: ["manual", "fedex_api", "ups_api", "system"],
       shipment_mode: ["courier", "ltl", "ftl", "lcl", "fcl"],
       shipment_status: [
         "draft",

@@ -3,6 +3,40 @@ import type { Database } from "@/integrations/supabase/types";
 export type Carrier = Database["public"]["Enums"]["carrier"];
 export type ShipmentMode = Database["public"]["Enums"]["shipment_mode"];
 export type ShipmentStatus = Database["public"]["Enums"]["shipment_status"];
+export type EventSource = "manual" | "fedex_api" | "ups_api" | "system";
+
+export const SOURCE_LABEL: Record<EventSource, string> = {
+  manual: "Manual",
+  fedex_api: "FedEx API",
+  ups_api: "UPS API",
+  system: "System",
+};
+
+export const SOURCE_TONE: Record<EventSource, "muted" | "info" | "warning" | "success" | "destructive"> = {
+  manual: "muted",
+  fedex_api: "info",
+  ups_api: "info",
+  system: "muted",
+};
+
+// Carriers whose tracking will be auto-synced via API
+export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups"]);
+
+// Compact "5 min ago" / "2 h ago" formatter for sync timestamps
+export function formatRelativeTime(iso: string | null | undefined): string {
+  if (!iso) return "Never";
+  const then = new Date(iso).getTime();
+  const diff = Date.now() - then;
+  if (diff < 0) return "Just now";
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "Just now";
+  if (min < 60) return `${min} min ago`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr} h ago`;
+  const day = Math.floor(hr / 24);
+  if (day < 7) return `${day} d ago`;
+  return new Date(iso).toLocaleDateString();
+}
 
 export const CARRIER_LABEL: Record<Carrier, string> = {
   fedex: "FedEx",
