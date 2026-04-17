@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck } from "lucide-react";
+import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { syncShipmentTracking } from "@/lib/ups.functions";
 import {
   CARRIER_LABEL, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
   SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
