@@ -17,43 +17,27 @@ export const Route = createFileRoute("/auth")({
 const schema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
   password: z.string().min(6, "Min 6 characters").max(72),
-  fullName: z.string().trim().max(100).optional(),
 });
 
 function AuthPage() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = schema.safeParse({ email, password, fullName: fullName || undefined });
+    const parsed = schema.safeParse({ email, password });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
     }
     setLoading(true);
     try {
-      if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email: parsed.data.email,
-          password: parsed.data.password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: parsed.data.fullName ?? "" },
-          },
-        });
-        if (error) throw error;
-        toast.success("Account created. You're signed in.");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: parsed.data.email,
-          password: parsed.data.password,
-        });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
+      if (error) throw error;
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Authentication failed";
       toast.error(msg);
@@ -103,20 +87,10 @@ function AuthPage() {
             </div>
             <span className="font-semibold tracking-tight">FIVES LINÉ TMS</span>
           </div>
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {mode === "signin" ? "Sign in to your workspace" : "Create your workspace"}
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            {mode === "signin" ? "Enter your credentials below." : "Start tracking shipments in seconds."}
-          </p>
+          <h2 className="text-2xl font-semibold tracking-tight">Sign in to your workspace</h2>
+          <p className="text-sm text-muted-foreground mt-1">Enter your credentials below.</p>
 
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
-            {mode === "signup" && (
-              <div className="space-y-1.5">
-                <Label htmlFor="fullName">Full name</Label>
-                <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" />
-              </div>
-            )}
             <div className="space-y-1.5">
               <Label htmlFor="email">Work email</Label>
               <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
@@ -126,27 +100,13 @@ function AuthPage() {
               <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
             </div>
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+              {loading ? "Please wait…" : "Sign in"}
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            {mode === "signin" ? (
-              <>
-                No account?{" "}
-                <button onClick={() => setMode("signup")} className="text-accent font-medium hover:underline">
-                  Create one
-                </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <button onClick={() => setMode("signin")} className="text-accent font-medium hover:underline">
-                  Sign in
-                </button>
-              </>
-            )}
-          </div>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            Accounts are provisioned by your administrator.
+          </p>
         </Card>
       </div>
     </div>

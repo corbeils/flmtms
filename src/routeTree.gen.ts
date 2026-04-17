@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UsersRouteImport } from './routes/users'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShipmentsIndexRouteImport } from './routes/shipments.index'
 import { Route as ShipmentsNewRouteImport } from './routes/shipments.new'
 import { Route as ShipmentsShipmentIdRouteImport } from './routes/shipments.$shipmentId'
 
+const UsersRoute = UsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -44,6 +50,7 @@ const ShipmentsShipmentIdRoute = ShipmentsShipmentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/users': typeof UsersRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
   '/shipments/': typeof ShipmentsIndexRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/users': typeof UsersRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
   '/shipments': typeof ShipmentsIndexRoute
@@ -59,6 +67,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/users': typeof UsersRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
   '/shipments/': typeof ShipmentsIndexRoute
@@ -68,15 +77,23 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/users'
     | '/shipments/$shipmentId'
     | '/shipments/new'
     | '/shipments/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/shipments/$shipmentId' | '/shipments/new' | '/shipments'
+  to:
+    | '/'
+    | '/auth'
+    | '/users'
+    | '/shipments/$shipmentId'
+    | '/shipments/new'
+    | '/shipments'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/users'
     | '/shipments/$shipmentId'
     | '/shipments/new'
     | '/shipments/'
@@ -85,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  UsersRoute: typeof UsersRoute
   ShipmentsShipmentIdRoute: typeof ShipmentsShipmentIdRoute
   ShipmentsNewRoute: typeof ShipmentsNewRoute
   ShipmentsIndexRoute: typeof ShipmentsIndexRoute
@@ -92,6 +110,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/users': {
+      id: '/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -133,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  UsersRoute: UsersRoute,
   ShipmentsShipmentIdRoute: ShipmentsShipmentIdRoute,
   ShipmentsNewRoute: ShipmentsNewRoute,
   ShipmentsIndexRoute: ShipmentsIndexRoute,
@@ -140,12 +166,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
