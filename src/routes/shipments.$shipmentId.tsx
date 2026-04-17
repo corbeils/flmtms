@@ -94,6 +94,8 @@ function ShipmentDetail() {
   const [eventDescription, setEventDescription] = useState("");
   const [eventStatus, setEventStatus] = useState<ShipmentStatus>("in_transit");
   const [savingEvent, setSavingEvent] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const syncFn = useServerFn(syncShipmentTracking);
 
   async function load() {
     const [{ data: s }, { data: e }] = await Promise.all([
@@ -159,6 +161,24 @@ function ShipmentDetail() {
     }
     toast.success("Shipment deleted");
     navigate({ to: "/shipments" });
+  }
+
+  async function syncNow() {
+    if (!shipment) return;
+    setSyncing(true);
+    try {
+      const res = await syncFn({ data: { shipmentId: shipment.id } });
+      if (res.ok) {
+        toast.success(`Synced — ${res.newEvents} new event${res.newEvents === 1 ? "" : "s"}`);
+        load();
+      } else {
+        toast.error(res.error || "Sync failed");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
   }
 
   if (loading) return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
