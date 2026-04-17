@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck } from "lucide-react";
+import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { syncShipmentTracking } from "@/lib/ups.functions";
 import {
   CARRIER_LABEL, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
   SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
@@ -92,6 +94,8 @@ function ShipmentDetail() {
   const [eventDescription, setEventDescription] = useState("");
   const [eventStatus, setEventStatus] = useState<ShipmentStatus>("in_transit");
   const [savingEvent, setSavingEvent] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const syncFn = useServerFn(syncShipmentTracking);
 
   async function load() {
     const [{ data: s }, { data: e }] = await Promise.all([
@@ -159,6 +163,24 @@ function ShipmentDetail() {
     navigate({ to: "/shipments" });
   }
 
+  async function syncNow() {
+    if (!shipment) return;
+    setSyncing(true);
+    try {
+      const res = await syncFn({ data: { shipmentId: shipment.id } });
+      if (res.ok) {
+        toast.success(`Synced — ${res.newEvents} new event${res.newEvents === 1 ? "" : "s"}`);
+        load();
+      } else {
+        toast.error(res.error || "Sync failed");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   if (loading) return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   if (!shipment) return (
     <div className="p-12 text-center">
@@ -188,6 +210,12 @@ function ShipmentDetail() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {apiTracked && (
+            <Button variant="outline" size="sm" onClick={syncNow} disabled={syncing}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
+              {syncing ? "Syncing…" : "Sync now"}
+            </Button>
+          )}
           <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked}>
             <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
             <SelectContent>
