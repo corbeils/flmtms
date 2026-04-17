@@ -14,16 +14,251 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      shipment_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          location: string | null
+          occurred_at: string
+          shipment_id: string
+          status: Database["public"]["Enums"]["shipment_status"]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          occurred_at?: string
+          shipment_id: string
+          status: Database["public"]["Enums"]["shipment_status"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          occurred_at?: string
+          shipment_id?: string
+          status?: Database["public"]["Enums"]["shipment_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipment_events_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shipments: {
+        Row: {
+          actual_delivery: string | null
+          cargo_description: string | null
+          carrier: Database["public"]["Enums"]["carrier"]
+          created_at: string
+          created_by: string
+          customer_contact: string | null
+          customer_name: string | null
+          destination_address: string | null
+          destination_city: string | null
+          destination_company: string | null
+          destination_country: string | null
+          destination_postal_code: string | null
+          estimated_delivery: string | null
+          height_cm: number | null
+          hs_code: string | null
+          id: string
+          incoterms: string | null
+          internal_order_ref: string | null
+          length_cm: number | null
+          mode: Database["public"]["Enums"]["shipment_mode"]
+          notes: string | null
+          origin_address: string | null
+          origin_city: string | null
+          origin_company: string | null
+          origin_country: string | null
+          origin_postal_code: string | null
+          package_count: number | null
+          pallet_count: number | null
+          po_number: string | null
+          reference: string
+          service_level: string | null
+          ship_date: string | null
+          status: Database["public"]["Enums"]["shipment_status"]
+          tracking_number: string | null
+          updated_at: string
+          volume_m3: number | null
+          weight_kg: number | null
+          width_cm: number | null
+        }
+        Insert: {
+          actual_delivery?: string | null
+          cargo_description?: string | null
+          carrier: Database["public"]["Enums"]["carrier"]
+          created_at?: string
+          created_by: string
+          customer_contact?: string | null
+          customer_name?: string | null
+          destination_address?: string | null
+          destination_city?: string | null
+          destination_company?: string | null
+          destination_country?: string | null
+          destination_postal_code?: string | null
+          estimated_delivery?: string | null
+          height_cm?: number | null
+          hs_code?: string | null
+          id?: string
+          incoterms?: string | null
+          internal_order_ref?: string | null
+          length_cm?: number | null
+          mode: Database["public"]["Enums"]["shipment_mode"]
+          notes?: string | null
+          origin_address?: string | null
+          origin_city?: string | null
+          origin_company?: string | null
+          origin_country?: string | null
+          origin_postal_code?: string | null
+          package_count?: number | null
+          pallet_count?: number | null
+          po_number?: string | null
+          reference: string
+          service_level?: string | null
+          ship_date?: string | null
+          status?: Database["public"]["Enums"]["shipment_status"]
+          tracking_number?: string | null
+          updated_at?: string
+          volume_m3?: number | null
+          weight_kg?: number | null
+          width_cm?: number | null
+        }
+        Update: {
+          actual_delivery?: string | null
+          cargo_description?: string | null
+          carrier?: Database["public"]["Enums"]["carrier"]
+          created_at?: string
+          created_by?: string
+          customer_contact?: string | null
+          customer_name?: string | null
+          destination_address?: string | null
+          destination_city?: string | null
+          destination_company?: string | null
+          destination_country?: string | null
+          destination_postal_code?: string | null
+          estimated_delivery?: string | null
+          height_cm?: number | null
+          hs_code?: string | null
+          id?: string
+          incoterms?: string | null
+          internal_order_ref?: string | null
+          length_cm?: number | null
+          mode?: Database["public"]["Enums"]["shipment_mode"]
+          notes?: string | null
+          origin_address?: string | null
+          origin_city?: string | null
+          origin_company?: string | null
+          origin_country?: string | null
+          origin_postal_code?: string | null
+          package_count?: number | null
+          pallet_count?: number | null
+          po_number?: string | null
+          reference?: string
+          service_level?: string | null
+          ship_date?: string | null
+          status?: Database["public"]["Enums"]["shipment_status"]
+          tracking_number?: string | null
+          updated_at?: string
+          volume_m3?: number | null
+          weight_kg?: number | null
+          width_cm?: number | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "dispatcher" | "viewer"
+      carrier:
+        | "fedex"
+        | "ups"
+        | "fedex_freight"
+        | "clasquin"
+        | "transport_bti"
+        | "other"
+      shipment_mode: "courier" | "ltl" | "ftl" | "lcl" | "fcl"
+      shipment_status:
+        | "draft"
+        | "booked"
+        | "picked_up"
+        | "in_transit"
+        | "customs"
+        | "out_for_delivery"
+        | "delivered"
+        | "exception"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +385,28 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "dispatcher", "viewer"],
+      carrier: [
+        "fedex",
+        "ups",
+        "fedex_freight",
+        "clasquin",
+        "transport_bti",
+        "other",
+      ],
+      shipment_mode: ["courier", "ltl", "ftl", "lcl", "fcl"],
+      shipment_status: [
+        "draft",
+        "booked",
+        "picked_up",
+        "in_transit",
+        "customs",
+        "out_for_delivery",
+        "delivered",
+        "exception",
+        "cancelled",
+      ],
+    },
   },
 } as const
