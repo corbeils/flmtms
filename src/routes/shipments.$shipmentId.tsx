@@ -168,6 +168,7 @@ function ShipmentDetail() {
   );
 
   const trackUrl = trackingUrl(shipment.carrier, shipment.tracking_number);
+  const apiTracked = API_TRACKED_CARRIERS.has(shipment.carrier) && !!shipment.tracking_number;
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-6 max-w-6xl mx-auto">
@@ -180,13 +181,14 @@ function ShipmentDetail() {
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-3xl font-semibold tracking-tight font-mono">{shipment.reference}</h1>
             <Badge variant={STATUS_TONE[shipment.status]}>{STATUS_LABEL[shipment.status]}</Badge>
+            {apiTracked && <Badge variant="info">Auto-tracked</Badge>}
           </div>
           <p className="text-muted-foreground text-sm mt-1">
             {shipment.customer_name ?? "—"} {shipment.po_number && <>· PO {shipment.po_number}</>}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus}>
+          <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked}>
             <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               {STATUS_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
@@ -200,7 +202,7 @@ function ShipmentDetail() {
 
       {/* Carrier strip */}
       <Card className="p-5 bg-primary text-primary-foreground">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
           <Stat icon={<Truck className="h-4 w-4 opacity-70" />} label="Carrier" value={CARRIER_LABEL[shipment.carrier]} />
           <Stat icon={<Package className="h-4 w-4 opacity-70" />} label="Mode" value={`${MODE_LABEL[shipment.mode]} · ${MODE_DESCRIPTION[shipment.mode]}`} />
           <div>
@@ -213,6 +215,18 @@ function ShipmentDetail() {
             ) : <div className="text-sm opacity-60">Not assigned</div>}
           </div>
           <Stat icon={<Calendar className="h-4 w-4 opacity-70" />} label="ETA" value={shipment.estimated_delivery ? new Date(shipment.estimated_delivery).toLocaleDateString() : "—"} />
+          <div>
+            <div className="text-xs opacity-70 uppercase tracking-wider mb-1">Last synced</div>
+            {apiTracked ? (
+              shipment.last_tracking_error ? (
+                <div className="text-sm font-medium text-destructive-foreground" title={shipment.last_tracking_error}>Sync error</div>
+              ) : (
+                <div className="text-sm font-medium">{formatRelativeTime(shipment.last_tracked_at)}</div>
+              )
+            ) : (
+              <div className="text-sm opacity-60">Manual</div>
+            )}
+          </div>
         </div>
       </Card>
 
@@ -255,25 +269,30 @@ function ShipmentDetail() {
         </div>
 
         <div className="space-y-6">
-          <Card className="p-6">
-            <h2 className="font-semibold tracking-tight mb-4">Add status update</h2>
-            <form onSubmit={addEvent} className="space-y-3">
-              <Select value={eventStatus} onValueChange={(v) => setEventStatus(v as ShipmentStatus)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {STATUS_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Input value={eventLocation} onChange={(e) => setEventLocation(e.target.value)} placeholder="Location (e.g. Memphis Hub)" />
-              <Textarea rows={2} value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} placeholder="Description (optional)" />
-              <Button type="submit" disabled={savingEvent} className="w-full">{savingEvent ? "Saving…" : "Add update"}</Button>
-            </form>
-          </Card>
+          {!apiTracked && (
+            <Card className="p-6">
+              <h2 className="font-semibold tracking-tight mb-4">Add status update</h2>
+              <form onSubmit={addEvent} className="space-y-3">
+                <Select value={eventStatus} onValueChange={(v) => setEventStatus(v as ShipmentStatus)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {STATUS_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Input value={eventLocation} onChange={(e) => setEventLocation(e.target.value)} placeholder="Location (e.g. Memphis Hub)" />
+                <Textarea rows={2} value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} placeholder="Description (optional)" />
+                <Button type="submit" disabled={savingEvent} className="w-full">{savingEvent ? "Saving…" : "Add update"}</Button>
+              </form>
+            </Card>
+          )}
 
           <Card className="p-6">
-            <h2 className="font-semibold tracking-tight mb-4">Timeline</h2>
+            <h2 className="font-semibold tracking-tight mb-4">
+              Timeline
+              {apiTracked && <span className="ml-2 text-xs font-normal text-muted-foreground">Auto-synced from carrier</span>}
+            </h2>
             {events.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No events yet.</p>
+              <p className="text-sm text-muted-foreground">{apiTracked ? "Awaiting first carrier sync." : "No events yet."}</p>
             ) : (
               <ol className="relative border-l border-border ml-2 space-y-4">
                 {events.map((ev) => (
@@ -281,6 +300,7 @@ function ShipmentDetail() {
                     <div className={`absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full bg-${STATUS_TONE[ev.status] === "muted" ? "muted-foreground" : STATUS_TONE[ev.status]}`} />
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant={STATUS_TONE[ev.status]}>{STATUS_LABEL[ev.status]}</Badge>
+                      <Badge variant={SOURCE_TONE[ev.source]} className="text-[10px]">{SOURCE_LABEL[ev.source]}</Badge>
                       <span className="text-xs text-muted-foreground">{new Date(ev.occurred_at).toLocaleString()}</span>
                     </div>
                     {ev.location && <div className="text-sm font-medium mt-1">{ev.location}</div>}
