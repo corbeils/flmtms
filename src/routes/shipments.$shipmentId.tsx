@@ -210,6 +210,12 @@ function ShipmentDetail() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {apiTracked && (
+            <Button variant="outline" size="sm" onClick={syncNow} disabled={syncing}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
+              {syncing ? "Syncing…" : "Sync now"}
+            </Button>
+          )}
           <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked}>
             <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
             <SelectContent>
