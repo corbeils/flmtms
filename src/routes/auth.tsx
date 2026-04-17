@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
-  head: () => ({ meta: [{ title: "Sign in — Cargo TMS" }] }),
+  head: () => ({ meta: [{ title: "Sign in — FIVES LINÉ TMS" }] }),
 });
 
 const schema = z.object({
@@ -71,7 +71,7 @@ function AuthPage() {
             <Truck className="h-6 w-6" />
           </div>
           <div>
-            <div className="text-lg font-semibold tracking-tight">Cargo TMS</div>
+            <div className="text-lg font-semibold tracking-tight">FIVES LINÉ TMS</div>
             <div className="text-xs text-sidebar-foreground/60">Manufacturing transport control</div>
           </div>
         </div>
@@ -91,7 +91,7 @@ function AuthPage() {
             ))}
           </div>
         </div>
-        <div className="text-xs text-sidebar-foreground/50">© Cargo TMS</div>
+        <div className="text-xs text-sidebar-foreground/50">© FIVES LINÉ TMS</div>
       </div>
 
       {/* Form pane */}
@@ -101,7 +101,7 @@ function AuthPage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <Truck className="h-4 w-4" />
             </div>
-            <span className="font-semibold tracking-tight">Cargo TMS</span>
+            <span className="font-semibold tracking-tight">FIVES LINÉ TMS</span>
           </div>
           <h2 className="text-2xl font-semibold tracking-tight">
             {mode === "signin" ? "Sign in to your workspace" : "Create your workspace"}

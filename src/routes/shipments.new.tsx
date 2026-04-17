@@ -19,7 +19,7 @@ import {
 
 export const Route = createFileRoute("/shipments/new")({
   component: NewShipment,
-  head: () => ({ meta: [{ title: "New shipment — Cargo TMS" }] }),
+  head: () => ({ meta: [{ title: "New shipment — FIVES LINÉ TMS" }] }),
 });
 
 const schema = z.object({
