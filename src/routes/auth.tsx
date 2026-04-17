@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { Truck } from "lucide-react";
 import { toast } from "sonner";
+import fivesLogo from "@/assets/fives-logo.png";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -51,9 +51,7 @@ function AuthPage() {
       {/* Brand pane */}
       <div className="hidden lg:flex lg:w-1/2 bg-sidebar text-sidebar-foreground p-12 flex-col justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-            <Truck className="h-6 w-6" />
-          </div>
+          <img src={fivesLogo} alt="Fives" className="h-12 w-12 object-contain" />
           <div>
             <div className="text-lg font-semibold tracking-tight">FIVES LINÉ TMS</div>
             <div className="text-xs text-sidebar-foreground/60">Manufacturing transport control</div>
@@ -82,9 +80,7 @@ function AuthPage() {
       <div className="flex-1 flex items-center justify-center p-6">
         <Card className="w-full max-w-md p-8 shadow-elevated">
           <div className="lg:hidden flex items-center gap-2 mb-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Truck className="h-4 w-4" />
-            </div>
+            <img src={fivesLogo} alt="Fives" className="h-9 w-9 object-contain" />
             <span className="font-semibold tracking-tight">FIVES LINÉ TMS</span>
           </div>
           <h2 className="text-2xl font-semibold tracking-tight">Sign in to your workspace</h2>
