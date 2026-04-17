@@ -35,7 +35,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Cargo TMS — Manufacturing Transport Management" },
+      { title: "FIVES LINÉ TMS — Manufacturing Transport Management" },
       { name: "description", content: "Track and manage shipments across FedEx, UPS, FedEx Freight, Clasquin and Transport BTI." },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
