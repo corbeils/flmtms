@@ -12,7 +12,8 @@ import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck } fro
 import { toast } from "sonner";
 import {
   CARRIER_LABEL, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
-  type Carrier, type ShipmentMode, type ShipmentStatus,
+  SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
+  type Carrier, type ShipmentMode, type ShipmentStatus, type EventSource,
 } from "@/lib/shipment-meta";
 
 export const Route = createFileRoute("/shipments/$shipmentId")({
@@ -54,6 +55,9 @@ interface Shipment {
   notes: string | null;
   created_at: string;
   created_by: string;
+  last_tracked_at: string | null;
+  last_tracking_status: string | null;
+  last_tracking_error: string | null;
 }
 
 interface Event {
@@ -62,6 +66,7 @@ interface Event {
   location: string | null;
   description: string | null;
   occurred_at: string;
+  source: EventSource;
 }
 
 function trackingUrl(carrier: Carrier, tn: string | null) {
@@ -91,7 +96,7 @@ function ShipmentDetail() {
   async function load() {
     const [{ data: s }, { data: e }] = await Promise.all([
       supabase.from("shipments").select("*").eq("id", shipmentId).maybeSingle(),
-      supabase.from("shipment_events").select("id, status, location, description, occurred_at").eq("shipment_id", shipmentId).order("occurred_at", { ascending: false }),
+      supabase.from("shipment_events").select("id, status, location, description, occurred_at, source").eq("shipment_id", shipmentId).order("occurred_at", { ascending: false }),
     ]);
     setShipment(s as Shipment | null);
     setEvents((e ?? []) as Event[]);
