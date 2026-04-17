@@ -1,0 +1,41 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { syncAllActiveUpsShipments } from "@/lib/ups-sync.server";
+
+export const Route = createFileRoute("/hooks/refresh-tracking")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        // Authenticate: requires Bearer token matching the project anon key
+        const authHeader = request.headers.get("authorization");
+        const token = authHeader?.replace("Bearer ", "");
+        const expected = process.env.SUPABASE_PUBLISHABLE_KEY;
+        if (!token || !expected || token !== expected) {
+          return new Response(JSON.stringify({ error: "Unauthorized" }), {
+            status: 401,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        try {
+          const results = await syncAllActiveUpsShipments();
+          const summary = {
+            total: results.length,
+            ok: results.filter((r) => r.ok).length,
+            failed: results.filter((r) => !r.ok).length,
+            newEvents: results.reduce((s, r) => s + r.newEvents, 0),
+          };
+          return new Response(JSON.stringify({ success: true, ...summary, results }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          return new Response(JSON.stringify({ success: false, error: msg }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+  },
+});
