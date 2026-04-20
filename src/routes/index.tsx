@@ -101,7 +101,7 @@ function Dashboard() {
                     <div className="text-xs text-muted-foreground">{s.ship_date ? new Date(s.ship_date).toLocaleDateString() : "No date"}</div>
                   </div>
                   <div className="col-span-3 md:col-span-2 text-xs">
-                    <Badge variant="muted">{carrierLabel(s.carrier, carrierMap)}</Badge>
+                    <Badge variant="muted" style={carrierBadgeStyle(s.carrier)}>{carrierLabel(s.carrier, carrierMap)}</Badge>
                     <div className="text-muted-foreground mt-1">{MODE_LABEL[s.mode]}</div>
                   </div>
                   <div className="col-span-3 md:col-span-4 flex justify-end">
