@@ -122,7 +122,7 @@ function NewShipment() {
       cargo_description: d.cargo_description || null,
       notes: d.notes || null,
     };
-    const { data, error } = await supabase.from("shipments").insert(payload).select("id").single();
+    const { data, error } = await supabase.from("shipments").insert(payload as never).select("id").single();
     setSaving(false);
     if (error) {
       toast.error(error.message);
@@ -160,6 +160,14 @@ function NewShipment() {
         </Section>
 
         <Section title="Carrier & service" description="How the shipment moves">
+          <Field label="Direction *">
+            <Select value={form.direction} onValueChange={(v) => set("direction", v as ShipmentDirection)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {DIRECTION_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{DIRECTION_LABEL[v]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </Field>
           <Field label="Carrier *">
             <Select value={form.carrier} onValueChange={(v) => set("carrier", v as Carrier)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
