@@ -100,6 +100,7 @@ function ShipmentDetail() {
   const syncFn = useServerFn(syncShipmentTracking);
   const { isAdmin } = useIsAdmin();
   const { roles } = useUserRoles();
+  const { labelMap: carrierMap } = useCarriers(true);
   const isDispatcher = roles.includes("dispatcher");
   const isBti = roles.includes("bti");
   const canEdit =

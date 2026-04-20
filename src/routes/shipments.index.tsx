@@ -12,12 +12,13 @@ import { syncAllUpsTracking } from "@/lib/ups.functions";
 import { toast } from "sonner";
 import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import {
-  CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
-  CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
+  carrierLabel, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
+  MODE_OPTIONS, STATUS_OPTIONS,
   DIRECTION_LABEL, DIRECTION_TONE, DIRECTION_OPTIONS,
   API_TRACKED_CARRIERS, formatRelativeTime,
   type Carrier, type ShipmentMode, type ShipmentStatus, type ShipmentDirection,
 } from "@/lib/shipment-meta";
+import { useCarriers } from "@/lib/use-carriers";
 import { ArrowDownUp } from "lucide-react";
 
 export const Route = createFileRoute("/shipments/")({
