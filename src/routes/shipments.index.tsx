@@ -57,11 +57,12 @@ function ShipmentsList() {
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
   const { roles } = useUserRoles();
+  const { options: carrierOptions, labelMap: carrierMap } = useCarriers();
   const isDispatcher = roles.includes("dispatcher");
   const canSeeAllCarriers = isAdmin || isDispatcher;
   const visibleCarrierOptions = useMemo(
-    () => (canSeeAllCarriers ? CARRIER_OPTIONS : CARRIER_OPTIONS.filter(([v]) => v === "transport_bti")),
-    [canSeeAllCarriers],
+    () => (canSeeAllCarriers ? carrierOptions : carrierOptions.filter(([v]) => v === "transport_bti")),
+    [canSeeAllCarriers, carrierOptions],
   );
 
   async function reload() {
@@ -117,7 +118,7 @@ function ShipmentsList() {
     }
     if (sortBy === "carrier") {
       return [...out].sort((a, b) =>
-        (CARRIER_LABEL[a.carrier] ?? a.carrier).localeCompare(CARRIER_LABEL[b.carrier] ?? b.carrier)
+        carrierLabel(a.carrier, carrierMap).localeCompare(carrierLabel(b.carrier, carrierMap))
       );
     }
     return out;
@@ -150,7 +151,7 @@ function ShipmentsList() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ref, PO, tracking, city…" className="pl-9" />
           </div>
           <FilterSelect value={direction} onChange={setDirection} options={DIRECTION_OPTIONS} labels={DIRECTION_LABEL} placeholder="All directions" />
-          <FilterSelect value={carrier} onChange={setCarrier} options={visibleCarrierOptions} labels={CARRIER_LABEL} placeholder="All carriers" />
+          <FilterSelect value={carrier} onChange={setCarrier} options={visibleCarrierOptions} labels={carrierMap} placeholder="All carriers" />
           <FilterSelect value={mode} onChange={setMode} options={MODE_OPTIONS} labels={MODE_LABEL} placeholder="All modes" />
           <FilterSelect value={status} onChange={setStatus} options={STATUS_OPTIONS} labels={STATUS_LABEL} placeholder="All statuses" />
         </div>
@@ -211,7 +212,7 @@ function ShipmentsList() {
                         <div className="text-xs text-muted-foreground truncate">{r.po_number ? `PO ${r.po_number}` : ""}</div>
                       </div>
                       <div className="col-span-6 lg:col-span-2">
-                        <Badge variant="muted">{CARRIER_LABEL[r.carrier]}</Badge>
+                        <Badge variant="muted">{carrierLabel(r.carrier, carrierMap)}</Badge>
                         <div className="text-xs text-muted-foreground mt-1">{MODE_LABEL[r.mode]}</div>
                       </div>
                       <div className="col-span-6 lg:col-span-2 truncate">
