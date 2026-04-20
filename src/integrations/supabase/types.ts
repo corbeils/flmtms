@@ -105,6 +105,7 @@ export type Database = {
           destination_company: string | null
           destination_country: string | null
           destination_postal_code: string | null
+          direction: Database["public"]["Enums"]["shipment_direction"]
           estimated_delivery: string | null
           height_cm: number | null
           hs_code: string | null
@@ -148,6 +149,7 @@ export type Database = {
           destination_company?: string | null
           destination_country?: string | null
           destination_postal_code?: string | null
+          direction?: Database["public"]["Enums"]["shipment_direction"]
           estimated_delivery?: string | null
           height_cm?: number | null
           hs_code?: string | null
@@ -191,6 +193,7 @@ export type Database = {
           destination_company?: string | null
           destination_country?: string | null
           destination_postal_code?: string | null
+          direction?: Database["public"]["Enums"]["shipment_direction"]
           estimated_delivery?: string | null
           height_cm?: number | null
           hs_code?: string | null
@@ -267,6 +270,7 @@ export type Database = {
         | "transport_bti"
         | "other"
       event_source: "manual" | "fedex_api" | "ups_api" | "system"
+      shipment_direction: "inbound" | "outbound"
       shipment_mode: "courier" | "ltl" | "ftl" | "lcl" | "fcl"
       shipment_status:
         | "draft"
@@ -415,6 +419,7 @@ export const Constants = {
         "other",
       ],
       event_source: ["manual", "fedex_api", "ups_api", "system"],
+      shipment_direction: ["inbound", "outbound"],
       shipment_mode: ["courier", "ltl", "ftl", "lcl", "fcl"],
       shipment_status: [
         "draft",
