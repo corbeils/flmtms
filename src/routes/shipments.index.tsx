@@ -212,7 +212,7 @@ function ShipmentsList() {
                         <div className="text-xs text-muted-foreground truncate">{r.po_number ? `PO ${r.po_number}` : ""}</div>
                       </div>
                       <div className="col-span-6 lg:col-span-2">
-                        <Badge variant="muted">{carrierLabel(r.carrier, carrierMap)}</Badge>
+                        <Badge variant="muted" style={carrierBadgeStyle(r.carrier)}>{carrierLabel(r.carrier, carrierMap)}</Badge>
                         <div className="text-xs text-muted-foreground mt-1">{MODE_LABEL[r.mode]}</div>
                       </div>
                       <div className="col-span-6 lg:col-span-2 truncate">
