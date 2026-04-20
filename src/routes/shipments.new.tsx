@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useIsBti } from "@/lib/use-is-admin";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,8 +72,11 @@ const initial: FormState = {
 
 function NewShipment() {
   const { user } = useAuth();
+  const { isBtiOnly } = useIsBti();
   const navigate = useNavigate();
-  const [form, setForm] = useState<FormState>(initial);
+  const [form, setForm] = useState<FormState>(() =>
+    isBtiOnly ? { ...initial, carrier: "transport_bti" } : initial,
+  );
   const [saving, setSaving] = useState(false);
 
   function set<K extends keyof FormState>(k: K, v: FormState[K]) {
@@ -169,10 +173,17 @@ function NewShipment() {
             </Select>
           </Field>
           <Field label="Carrier *">
-            <Select value={form.carrier} onValueChange={(v) => set("carrier", v as Carrier)}>
+            <Select
+              value={form.carrier}
+              onValueChange={(v) => set("carrier", v as Carrier)}
+              disabled={isBtiOnly}
+            >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {CARRIER_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{CARRIER_LABEL[v]}</SelectItem>)}
+                {(isBtiOnly
+                  ? CARRIER_OPTIONS.filter(([v]) => v === "transport_bti")
+                  : CARRIER_OPTIONS
+                ).map(([v]) => <SelectItem key={v} value={v}>{CARRIER_LABEL[v]}</SelectItem>)}
               </SelectContent>
             </Select>
           </Field>

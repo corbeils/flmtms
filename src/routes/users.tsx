@@ -66,7 +66,7 @@ export const Route = createFileRoute("/users")({
   head: () => ({ meta: [{ title: "Users — FIVES LINÉ TMS" }] }),
 });
 
-type Role = "admin" | "dispatcher" | "viewer";
+type Role = "admin" | "dispatcher" | "viewer" | "bti";
 
 interface ManagedUser {
   user_id: string;
@@ -231,6 +231,7 @@ function UserRow({
             <SelectItem value="admin">Admin</SelectItem>
             <SelectItem value="dispatcher">Dispatcher</SelectItem>
             <SelectItem value="viewer">Viewer</SelectItem>
+            <SelectItem value="bti">BTI (Transport BTI only)</SelectItem>
           </SelectContent>
         </Select>
       </TableCell>
@@ -269,7 +270,7 @@ const createFormSchema = z.object({
   email: z.string().email("Invalid email").max(255),
   password: z.string().min(8, "Min 8 characters").max(72),
   full_name: z.string().trim().max(100),
-  role: z.enum(["admin", "dispatcher", "viewer"]),
+  role: z.enum(["admin", "dispatcher", "viewer", "bti"]),
 });
 
 function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
@@ -353,6 +354,7 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="dispatcher">Dispatcher</SelectItem>
                 <SelectItem value="viewer">Viewer</SelectItem>
+                <SelectItem value="bti">BTI (Transport BTI only)</SelectItem>
               </SelectContent>
             </Select>
           </div>
