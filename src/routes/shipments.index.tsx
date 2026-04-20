@@ -136,6 +136,7 @@ function ShipmentsList() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ref, PO, tracking, city…" className="pl-9" />
           </div>
+          <FilterSelect value={direction} onChange={setDirection} options={DIRECTION_OPTIONS} labels={DIRECTION_LABEL} placeholder="All directions" />
           <FilterSelect value={carrier} onChange={setCarrier} options={CARRIER_OPTIONS} labels={CARRIER_LABEL} placeholder="All carriers" />
           <FilterSelect value={mode} onChange={setMode} options={MODE_OPTIONS} labels={MODE_LABEL} placeholder="All modes" />
           <FilterSelect value={status} onChange={setStatus} options={STATUS_OPTIONS} labels={STATUS_LABEL} placeholder="All statuses" />
@@ -152,11 +153,21 @@ function ShipmentsList() {
         ) : (
           <>
             <div className="hidden lg:grid grid-cols-12 px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground border-b bg-muted/40">
+              <div className="col-span-1">
+                <button
+                  type="button"
+                  onClick={() => setSortByDirection((s) => !s)}
+                  className={`inline-flex items-center gap-1 hover:text-foreground transition-colors ${sortByDirection ? "text-foreground" : ""}`}
+                  title="Sort by direction"
+                >
+                  Dir <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </div>
               <div className="col-span-2">Reference</div>
               <div className="col-span-2">Customer / PO</div>
               <div className="col-span-2">Carrier · Mode</div>
               <div className="col-span-2">Route</div>
-              <div className="col-span-2">Dates</div>
+              <div className="col-span-1">Dates</div>
               <div className="col-span-1">Synced</div>
               <div className="col-span-1 text-right">Status</div>
             </div>
@@ -166,6 +177,9 @@ function ShipmentsList() {
                 return (
                   <Link key={r.id} to="/shipments/$shipmentId" params={{ shipmentId: r.id }} className="block hover:bg-muted/40 transition-colors">
                     <div className="px-6 py-4 grid grid-cols-12 gap-3 items-center text-sm">
+                      <div className="col-span-12 lg:col-span-1">
+                        <Badge variant={DIRECTION_TONE[r.direction]}>{DIRECTION_LABEL[r.direction]}</Badge>
+                      </div>
                       <div className="col-span-12 lg:col-span-2">
                         <div className="font-mono font-medium">{r.reference}</div>
                         {r.tracking_number && <div className="text-xs text-muted-foreground font-mono truncate">{r.tracking_number}</div>}
@@ -181,7 +195,7 @@ function ShipmentsList() {
                       <div className="col-span-6 lg:col-span-2 truncate">
                         {r.origin_city ?? "—"} → {r.destination_city ?? "—"}
                       </div>
-                      <div className="col-span-3 lg:col-span-2 text-xs text-muted-foreground">
+                      <div className="col-span-3 lg:col-span-1 text-xs text-muted-foreground">
                         <div>Ship: {r.ship_date ? new Date(r.ship_date).toLocaleDateString() : "—"}</div>
                         <div>ETA: {r.estimated_delivery ? new Date(r.estimated_delivery).toLocaleDateString() : "—"}</div>
                       </div>
