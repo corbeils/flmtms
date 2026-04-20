@@ -12,9 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
-  CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
-  CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, MODE_DESCRIPTION,
-  type Carrier, type ShipmentMode, type ShipmentStatus,
+  CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS, DIRECTION_OPTIONS,
+  CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, MODE_DESCRIPTION, DIRECTION_LABEL,
+  type Carrier, type ShipmentMode, type ShipmentStatus, type ShipmentDirection,
 } from "@/lib/shipment-meta";
 
 export const Route = createFileRoute("/edit-shipment/$shipmentId")({
@@ -28,6 +28,7 @@ const schema = z.object({
   po_number: z.string().trim().max(64).optional(),
   internal_order_ref: z.string().trim().max(64).optional(),
   customer_contact: z.string().trim().max(120).optional(),
+  direction: z.enum(["inbound", "outbound"]),
   carrier: z.enum(["fedex", "ups", "fedex_freight", "clasquin", "transport_bti", "other"]),
   mode: z.enum(["courier", "ltl", "ftl", "lcl", "fcl"]),
   service_level: z.string().trim().max(64).optional(),
@@ -55,11 +56,12 @@ const schema = z.object({
   notes: z.string().trim().max(1000).optional(),
 });
 
-type FormState = Record<string, string> & { carrier: Carrier; mode: ShipmentMode; status: ShipmentStatus };
+type FormState = Record<string, string> & { carrier: Carrier; mode: ShipmentMode; status: ShipmentStatus; direction: ShipmentDirection };
 
 const empty: FormState = {
   reference: "",
   customer_name: "", po_number: "", internal_order_ref: "", customer_contact: "",
+  direction: "outbound",
   carrier: "fedex", mode: "courier", service_level: "", tracking_number: "", status: "draft",
   origin_company: "", origin_address: "", origin_city: "", origin_postal_code: "", origin_country: "",
   destination_company: "", destination_address: "", destination_city: "", destination_postal_code: "", destination_country: "",
@@ -117,6 +119,7 @@ function EditShipment() {
         internal_order_ref: data.internal_order_ref ?? "",
         customer_contact: data.customer_contact ?? "",
         carrier: data.carrier,
+        direction: ((data as { direction?: ShipmentDirection }).direction ?? "outbound") as ShipmentDirection,
         mode: data.mode,
         service_level: data.service_level ?? "",
         tracking_number: data.tracking_number ?? "",
@@ -163,6 +166,7 @@ function EditShipment() {
       internal_order_ref: d.internal_order_ref || null,
       customer_contact: d.customer_contact || null,
       carrier: d.carrier,
+      direction: d.direction,
       mode: d.mode,
       service_level: d.service_level || null,
       tracking_number: d.tracking_number || null,
