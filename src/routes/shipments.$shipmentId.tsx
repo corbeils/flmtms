@@ -18,7 +18,7 @@ import {
   SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
   type Carrier, type ShipmentMode, type ShipmentStatus, type EventSource,
 } from "@/lib/shipment-meta";
-import { useCarriers } from "@/lib/use-carriers";
+import { useCarriers, buildTrackingUrl } from "@/lib/use-carriers";
 
 export const Route = createFileRoute("/shipments/$shipmentId")({
   component: ShipmentDetail,
@@ -73,12 +73,11 @@ interface Event {
   source: EventSource;
 }
 
-function trackingUrl(carrier: Carrier, tn: string | null) {
+function fallbackTrackingUrl(carrier: Carrier, tn: string | null) {
   if (!tn) return null;
   const t = encodeURIComponent(tn);
   switch (carrier) {
     case "fedex": return `https://www.fedex.com/fedextrack/?trknbr=${t}`;
-    
     case "ups": return `https://www.ups.com/track?tracknum=${t}`;
     default: return null;
   }
@@ -100,7 +99,7 @@ function ShipmentDetail() {
   const syncFn = useServerFn(syncShipmentTracking);
   const { isAdmin } = useIsAdmin();
   const { roles } = useUserRoles();
-  const { labelMap: carrierMap } = useCarriers(true);
+  const { labelMap: carrierMap, trackingUrlMap } = useCarriers(true);
   const isDispatcher = roles.includes("dispatcher");
   const isBti = roles.includes("bti");
   const canEdit =
@@ -202,7 +201,9 @@ function ShipmentDetail() {
     </div>
   );
 
-  const trackUrl = trackingUrl(shipment.carrier, shipment.tracking_number);
+  const trackUrl =
+    buildTrackingUrl(trackingUrlMap[shipment.carrier], shipment.tracking_number) ??
+    fallbackTrackingUrl(shipment.carrier, shipment.tracking_number);
   const apiTracked = API_TRACKED_CARRIERS.has(shipment.carrier) && !!shipment.tracking_number;
 
   return (
