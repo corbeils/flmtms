@@ -11,41 +11,12 @@ import fivesLogo from "@/assets/fives-logo.png";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
-  head: () => ({ meta: [{ title: "Sign in — FIVES LINÉ TMS" }] }),
+  head: () => ({ meta: [{ title: "Sign in — TMS FIVES LINÉ MACHINES" }] }),
 });
 
-const schema = z.object({
-  email: z.string().trim().email("Invalid email").max(255),
-  password: z.string().min(6, "Min 6 characters").max(72),
-});
-
+// ... keep existing code
 function AuthPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const parsed = schema.safeParse({ email, password });
-    if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
-      return;
-    }
-    setLoading(true);
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: parsed.data.email,
-        password: parsed.data.password,
-      });
-      if (error) throw error;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Authentication failed";
-      toast.error(msg);
-    } finally {
-      setLoading(false);
-    }
-  }
-
+// ... keep existing code
   return (
     <div className="min-h-screen flex bg-background">
       {/* Brand pane */}
@@ -53,27 +24,26 @@ function AuthPage() {
         <div className="flex items-center gap-3">
           <img src={fivesLogo} alt="Fives" className="h-12 w-12 object-contain" />
           <div>
-            <div className="text-lg font-semibold tracking-tight">FIVES LINÉ TMS</div>
-            <div className="text-xs text-sidebar-foreground/60">Manufacturing transport control</div>
+            <div className="text-lg font-semibold tracking-tight">TMS FIVES LINÉ MACHINES</div>
+            <div className="text-xs text-sidebar-foreground/60">LOGISTIC CAN DO IT</div>
           </div>
         </div>
         <div className="space-y-6 max-w-md">
-          <h1 className="text-4xl font-semibold tracking-tight">
-            One control tower for every shipment.
+          <h1 className="text-4xl font-semibold tracking-tight uppercase">
+            SHIPMENT CONTROL TOWER
           </h1>
           <p className="text-sidebar-foreground/70 leading-relaxed">
-            Manage couriers and freight across FedEx, UPS, FedEx Freight, Clasquin and Transport BTI —
-            from PO to delivery, in one workspace.
+            A clear view of all shipment, in one place.
           </p>
           <div className="grid grid-cols-3 gap-3 text-xs">
-            {["Courier", "LTL / FTL", "LCL / FCL"].map((t) => (
-              <div key={t} className="rounded-md border border-sidebar-border bg-sidebar-accent/40 px-3 py-2 text-center">
+            {["COURIER", "OTR", "AIR / SEA"].map((t) => (
+              <div key={t} className="rounded-md border border-sidebar-border bg-sidebar-accent/40 px-3 py-2 text-center font-medium uppercase">
                 {t}
               </div>
             ))}
           </div>
         </div>
-        <div className="text-xs text-sidebar-foreground/50">© FIVES LINÉ TMS</div>
+        <div className="text-xs text-sidebar-foreground/50"></div>
       </div>
 
       {/* Form pane */}
@@ -81,7 +51,7 @@ function AuthPage() {
         <Card className="w-full max-w-md p-8 shadow-elevated">
           <div className="lg:hidden flex items-center gap-2 mb-6">
             <img src={fivesLogo} alt="Fives" className="h-9 w-9 object-contain" />
-            <span className="font-semibold tracking-tight">FIVES LINÉ TMS</span>
+            <span className="font-semibold tracking-tight">TMS FIVES LINÉ MACHINES</span>
           </div>
           <h2 className="text-2xl font-semibold tracking-tight">Sign in to your workspace</h2>
           <p className="text-sm text-muted-foreground mt-1">Enter your credentials below.</p>
