@@ -145,7 +145,7 @@ function EditShipment() {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [shipmentId]);
+  }, [shipmentId, isAdmin, roleLoading]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
