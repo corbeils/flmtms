@@ -30,7 +30,7 @@ const schema = z.object({
   customer_contact: z.string().trim().max(120).optional(),
   direction: z.enum(["inbound", "outbound"]),
   carrier: z.enum(["fedex", "ups", "fedex_freight", "clasquin", "transport_bti", "other"]),
-  mode: z.enum(["courier", "ltl", "ftl", "lcl", "fcl"]),
+  mode: z.enum(["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"]),
   service_level: z.string().trim().max(64).optional(),
   tracking_number: z.string().trim().max(64).optional(),
   status: z.enum(["draft", "booked", "picked_up", "in_transit", "customs", "out_for_delivery", "delivered", "exception", "cancelled"]),

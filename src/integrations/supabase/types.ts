@@ -271,7 +271,7 @@ export type Database = {
         | "other"
       event_source: "manual" | "fedex_api" | "ups_api" | "system"
       shipment_direction: "inbound" | "outbound"
-      shipment_mode: "courier" | "ltl" | "ftl" | "lcl" | "fcl"
+      shipment_mode: "courier" | "ltl" | "ftl" | "air" | "sea_fcl" | "sea_lcl"
       shipment_status:
         | "draft"
         | "booked"
@@ -420,7 +420,7 @@ export const Constants = {
       ],
       event_source: ["manual", "fedex_api", "ups_api", "system"],
       shipment_direction: ["inbound", "outbound"],
-      shipment_mode: ["courier", "ltl", "ftl", "lcl", "fcl"],
+      shipment_mode: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
       shipment_status: [
         "draft",
         "booked",

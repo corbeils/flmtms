@@ -67,16 +67,18 @@ export const MODE_LABEL: Record<ShipmentMode, string> = {
   courier: "Courier",
   ltl: "LTL",
   ftl: "FTL",
-  lcl: "LCL",
-  fcl: "FCL",
+  air: "AIR",
+  sea_fcl: "SEA (FCL)",
+  sea_lcl: "SEA (LCL)",
 };
 
 export const MODE_DESCRIPTION: Record<ShipmentMode, string> = {
   courier: "Parcel / Express",
   ltl: "Less than truckload",
   ftl: "Full truckload",
-  lcl: "Less than container",
-  fcl: "Full container",
+  air: "Air freight",
+  sea_fcl: "Sea — full container",
+  sea_lcl: "Sea — less than container",
 };
 
 export const STATUS_LABEL: Record<ShipmentStatus, string> = {
@@ -113,7 +115,7 @@ export const CARRIER_MODES: Record<Carrier, ShipmentMode[]> = {
   fedex: ["courier"],
   ups: ["courier"],
   fedex_freight: ["ltl", "ftl"],
-  clasquin: ["ltl", "ftl", "lcl", "fcl"],
-  transport_bti: ["ltl", "ftl", "lcl", "fcl"],
-  other: ["courier", "ltl", "ftl", "lcl", "fcl"],
+  clasquin: ["ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
+  transport_bti: ["ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
+  other: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
 };
