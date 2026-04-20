@@ -10,7 +10,7 @@ import { Plus, Search, RefreshCw } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { syncAllUpsTracking } from "@/lib/ups.functions";
 import { toast } from "sonner";
-import { useIsAdmin } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import {
   CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
@@ -55,6 +55,13 @@ function ShipmentsList() {
   const [refreshing, setRefreshing] = useState(false);
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
+  const { roles } = useUserRoles();
+  const isDispatcher = roles.includes("dispatcher");
+  const canSeeAllCarriers = isAdmin || isDispatcher;
+  const visibleCarrierOptions = useMemo(
+    () => (canSeeAllCarriers ? CARRIER_OPTIONS : CARRIER_OPTIONS.filter(([v]) => v === "transport_bti")),
+    [canSeeAllCarriers],
+  );
 
   async function reload() {
     const { data } = await supabase
@@ -142,7 +149,7 @@ function ShipmentsList() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ref, PO, tracking, city…" className="pl-9" />
           </div>
           <FilterSelect value={direction} onChange={setDirection} options={DIRECTION_OPTIONS} labels={DIRECTION_LABEL} placeholder="All directions" />
-          <FilterSelect value={carrier} onChange={setCarrier} options={CARRIER_OPTIONS} labels={CARRIER_LABEL} placeholder="All carriers" />
+          <FilterSelect value={carrier} onChange={setCarrier} options={visibleCarrierOptions} labels={CARRIER_LABEL} placeholder="All carriers" />
           <FilterSelect value={mode} onChange={setMode} options={MODE_OPTIONS} labels={MODE_LABEL} placeholder="All modes" />
           <FilterSelect value={status} onChange={setStatus} options={STATUS_OPTIONS} labels={STATUS_LABEL} placeholder="All statuses" />
         </div>
