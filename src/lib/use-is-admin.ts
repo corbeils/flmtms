@@ -3,17 +3,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 
 export function useIsAdmin() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
+
+    if (authLoading) {
+      setLoading(true);
+      return () => {
+        cancelled = true;
+      };
+    }
+
     if (!user) {
       setIsAdmin(false);
       setLoading(false);
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
+
     setLoading(true);
     supabase
       .from("user_roles")
@@ -27,10 +38,11 @@ export function useIsAdmin() {
           setLoading(false);
         }
       });
+
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   return { isAdmin, loading };
 }
