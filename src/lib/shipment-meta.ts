@@ -80,7 +80,7 @@ const CARRIER_BADGE_COLORS: Record<string, { bg: string; fg: string }> = {
   transport_bti: { bg: "#0a2540", fg: "#ffffff" }, // BTI dark blue
 };
 
-export function carrierBadgeStyle(code: string | null | undefined): React.CSSProperties | undefined {
+export function carrierBadgeStyle(code: string | null | undefined): CSSProperties | undefined {
   if (!code) return undefined;
   const c = CARRIER_BADGE_COLORS[code];
   return c ? { backgroundColor: c.bg, color: c.fg, borderColor: "transparent" } : undefined;
