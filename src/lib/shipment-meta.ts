@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Database } from "@/integrations/supabase/types";
 
 // Carrier is now a free-form text referencing carriers.code (was an enum).
