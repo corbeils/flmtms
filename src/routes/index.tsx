@@ -52,7 +52,7 @@ function Dashboard() {
   const inTransit = shipments.filter((s) => ["picked_up", "in_transit", "out_for_delivery", "customs"].includes(s.status)).length;
   const delivered = shipments.filter((s) => s.status === "delivered").length;
   const exceptions = shipments.filter((s) => s.status === "exception").length;
-  const recent = shipments.slice(0, 6);
+  const active = shipments.filter((s) => s.status !== "delivered" && s.status !== "cancelled");
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-8 max-w-[1400px] mx-auto">
@@ -76,8 +76,8 @@ function Dashboard() {
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">Recent shipments</h2>
-            <p className="text-xs text-muted-foreground">Latest 6 created</p>
+            <h2 className="text-lg font-semibold tracking-tight">Active shipments</h2>
+            <p className="text-xs text-muted-foreground">All shipments not yet delivered ({active.length})</p>
           </div>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/shipments">All shipments <ArrowRight className="h-4 w-4 ml-1" /></Link>
@@ -85,11 +85,11 @@ function Dashboard() {
         </div>
         {loading ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>
-        ) : recent.length === 0 ? (
+        ) : active.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="divide-y">
-            {recent.map((s) => (
+          <div className="divide-y max-h-[600px] overflow-y-auto">
+            {active.map((s) => (
               <Link key={s.id} to="/shipments/$shipmentId" params={{ shipmentId: s.id }} className="block hover:bg-muted/40 transition-colors">
                 <div className="px-6 py-4 grid grid-cols-12 gap-3 items-center">
                   <div className="col-span-12 md:col-span-3">
