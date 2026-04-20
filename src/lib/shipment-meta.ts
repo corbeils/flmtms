@@ -3,7 +3,23 @@ import type { Database } from "@/integrations/supabase/types";
 export type Carrier = Database["public"]["Enums"]["carrier"];
 export type ShipmentMode = Database["public"]["Enums"]["shipment_mode"];
 export type ShipmentStatus = Database["public"]["Enums"]["shipment_status"];
+export type ShipmentDirection = "inbound" | "outbound";
 export type EventSource = "manual" | "fedex_api" | "ups_api" | "system";
+
+export const DIRECTION_LABEL: Record<ShipmentDirection, string> = {
+  inbound: "Inbound",
+  outbound: "Outbound",
+};
+
+export const DIRECTION_TONE: Record<ShipmentDirection, "info" | "warning"> = {
+  inbound: "info",
+  outbound: "warning",
+};
+
+export const DIRECTION_OPTIONS: [ShipmentDirection, string][] = [
+  ["inbound", "Inbound"],
+  ["outbound", "Outbound"],
+];
 
 export const SOURCE_LABEL: Record<EventSource, string> = {
   manual: "Manual",
