@@ -13,10 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
-  CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS, DIRECTION_OPTIONS,
-  CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, MODE_DESCRIPTION, DIRECTION_LABEL,
+  MODE_OPTIONS, STATUS_OPTIONS, DIRECTION_OPTIONS,
+  MODE_LABEL, STATUS_LABEL, MODE_DESCRIPTION, DIRECTION_LABEL,
   type Carrier, type ShipmentMode, type ShipmentStatus, type ShipmentDirection,
 } from "@/lib/shipment-meta";
+import { useCarriers } from "@/lib/use-carriers";
 
 export const Route = createFileRoute("/edit-shipment/$shipmentId")({
   component: EditShipment,
@@ -30,7 +31,7 @@ const schema = z.object({
   internal_order_ref: z.string().trim().max(64).optional(),
   customer_contact: z.string().trim().max(120).optional(),
   direction: z.enum(["inbound", "outbound"]),
-  carrier: z.enum(["fedex", "ups", "clasquin", "transport_bti", "other"]),
+  carrier: z.string().trim().min(1, "Carrier required").max(64),
   mode: z.enum(["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"]),
   service_level: z.string().trim().max(64).optional(),
   tracking_number: z.string().trim().max(64).optional(),
@@ -79,6 +80,7 @@ function EditShipment() {
   const { user } = useAuth();
   const isDispatcher = roles.includes("dispatcher");
   const isBti = roles.includes("bti");
+  const { options: carrierOptions, labelMap: carrierMap } = useCarriers(true);
   const [form, setForm] = useState<FormState>(empty);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -283,7 +285,7 @@ function EditShipment() {
             <Select value={form.carrier} onValueChange={(v) => set("carrier", v as Carrier)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {CARRIER_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{CARRIER_LABEL[v]}</SelectItem>)}
+                {carrierOptions.map(([v]) => <SelectItem key={v} value={v}>{carrierMap[v] ?? v}</SelectItem>)}
               </SelectContent>
             </Select>
           </Field>
