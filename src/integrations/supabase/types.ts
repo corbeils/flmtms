@@ -24,6 +24,7 @@ export type Database = {
           is_default: boolean
           name: string
           supported_modes: Database["public"]["Enums"]["shipment_mode"][]
+          tracking_url_template: string | null
           updated_at: string
         }
         Insert: {
@@ -35,6 +36,7 @@ export type Database = {
           is_default?: boolean
           name: string
           supported_modes?: Database["public"]["Enums"]["shipment_mode"][]
+          tracking_url_template?: string | null
           updated_at?: string
         }
         Update: {
@@ -46,6 +48,7 @@ export type Database = {
           is_default?: boolean
           name?: string
           supported_modes?: Database["public"]["Enums"]["shipment_mode"][]
+          tracking_url_template?: string | null
           updated_at?: string
         }
         Relationships: []
