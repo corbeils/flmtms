@@ -5,7 +5,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Package, Truck, AlertTriangle, CheckCircle2, Plus } from "lucide-react";
-import { CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStatus, type Carrier, type ShipmentMode } from "@/lib/shipment-meta";
+import { carrierLabel, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStatus, type Carrier, type ShipmentMode } from "@/lib/shipment-meta";
+import { useCarriers } from "@/lib/use-carriers";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -29,6 +30,7 @@ interface ShipmentRow {
 function Dashboard() {
   const [shipments, setShipments] = useState<ShipmentRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const { labelMap: carrierMap } = useCarriers(true);
 
   useEffect(() => {
     let mounted = true;
@@ -99,7 +101,7 @@ function Dashboard() {
                     <div className="text-xs text-muted-foreground">{s.ship_date ? new Date(s.ship_date).toLocaleDateString() : "No date"}</div>
                   </div>
                   <div className="col-span-3 md:col-span-2 text-xs">
-                    <Badge variant="muted">{CARRIER_LABEL[s.carrier]}</Badge>
+                    <Badge variant="muted">{carrierLabel(s.carrier, carrierMap)}</Badge>
                     <div className="text-muted-foreground mt-1">{MODE_LABEL[s.mode]}</div>
                   </div>
                   <div className="col-span-3 md:col-span-4 flex justify-end">

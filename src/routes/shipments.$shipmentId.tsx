@@ -14,10 +14,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { syncShipmentTracking } from "@/lib/ups.functions";
 import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import {
-  CARRIER_LABEL, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
+  carrierLabel, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
   SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
   type Carrier, type ShipmentMode, type ShipmentStatus, type EventSource,
 } from "@/lib/shipment-meta";
+import { useCarriers } from "@/lib/use-carriers";
 
 export const Route = createFileRoute("/shipments/$shipmentId")({
   component: ShipmentDetail,
@@ -249,7 +250,7 @@ function ShipmentDetail() {
       {/* Carrier strip */}
       <Card className="p-5 bg-primary text-primary-foreground">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
-          <Stat icon={<Truck className="h-4 w-4 opacity-70" />} label="Carrier" value={CARRIER_LABEL[shipment.carrier]} />
+          <Stat icon={<Truck className="h-4 w-4 opacity-70" />} label="Carrier" value={carrierLabel(shipment.carrier, carrierMap)} />
           <Stat icon={<Package className="h-4 w-4 opacity-70" />} label="Mode" value={`${MODE_LABEL[shipment.mode]} · ${MODE_DESCRIPTION[shipment.mode]}`} />
           <div>
             <div className="text-xs opacity-70 uppercase tracking-wider mb-1">Tracking</div>
