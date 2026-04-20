@@ -32,6 +32,7 @@ interface CarrierRow {
   is_default: boolean;
   archived_at: string | null;
   created_at: string;
+  tracking_url_template: string | null;
 }
 
 function CarriersPage() {
