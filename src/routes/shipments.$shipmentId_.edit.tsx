@@ -19,57 +19,11 @@ import {
 
 export const Route = createFileRoute("/shipments/$shipmentId_/edit")({
   component: EditShipment,
-  head: ({ params }) => ({ meta: [{ title: `Edit ${params.shipmentId.slice(0, 8)} — FIVES LINÉ TMS` }] }),
+  head: ({ params }) => ({ meta: [{ title: `Edit ${params.shipmentId_.slice(0, 8)} — FIVES LINÉ TMS` }] }),
 });
-
-const schema = z.object({
-  reference: z.string().trim().min(1, "Reference required").max(64),
-  customer_name: z.string().trim().max(120).optional(),
-  po_number: z.string().trim().max(64).optional(),
-  internal_order_ref: z.string().trim().max(64).optional(),
-  customer_contact: z.string().trim().max(120).optional(),
-  carrier: z.enum(["fedex", "ups", "fedex_freight", "clasquin", "transport_bti", "other"]),
-  mode: z.enum(["courier", "ltl", "ftl", "lcl", "fcl"]),
-  service_level: z.string().trim().max(64).optional(),
-  tracking_number: z.string().trim().max(64).optional(),
-  status: z.enum(["draft", "booked", "picked_up", "in_transit", "customs", "out_for_delivery", "delivered", "exception", "cancelled"]),
-  origin_company: z.string().trim().max(120).optional(),
-  origin_address: z.string().trim().max(255).optional(),
-  origin_city: z.string().trim().max(80).optional(),
-  origin_postal_code: z.string().trim().max(20).optional(),
-  origin_country: z.string().trim().max(80).optional(),
-  destination_company: z.string().trim().max(120).optional(),
-  destination_address: z.string().trim().max(255).optional(),
-  destination_city: z.string().trim().max(80).optional(),
-  destination_postal_code: z.string().trim().max(20).optional(),
-  destination_country: z.string().trim().max(80).optional(),
-  ship_date: z.string().optional(),
-  estimated_delivery: z.string().optional(),
-  actual_delivery: z.string().optional(),
-  weight_kg: z.string().optional(),
-  package_count: z.string().optional(),
-  pallet_count: z.string().optional(),
-  incoterms: z.string().trim().max(20).optional(),
-  hs_code: z.string().trim().max(20).optional(),
-  cargo_description: z.string().trim().max(500).optional(),
-  notes: z.string().trim().max(1000).optional(),
-});
-
-type FormState = Record<string, string> & { carrier: Carrier; mode: ShipmentMode; status: ShipmentStatus };
-
-const empty: FormState = {
-  reference: "",
-  customer_name: "", po_number: "", internal_order_ref: "", customer_contact: "",
-  carrier: "fedex", mode: "courier", service_level: "", tracking_number: "", status: "draft",
-  origin_company: "", origin_address: "", origin_city: "", origin_postal_code: "", origin_country: "",
-  destination_company: "", destination_address: "", destination_city: "", destination_postal_code: "", destination_country: "",
-  ship_date: "", estimated_delivery: "", actual_delivery: "",
-  weight_kg: "", package_count: "", pallet_count: "",
-  incoterms: "", hs_code: "", cargo_description: "", notes: "",
-};
-
+...
 function EditShipment() {
-  const { shipmentId } = Route.useParams();
+  const { shipmentId_: shipmentId } = Route.useParams();
   const navigate = useNavigate();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
   const [form, setForm] = useState<FormState>(empty);
