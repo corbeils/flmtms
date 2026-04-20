@@ -20,7 +20,7 @@ export const SOURCE_TONE: Record<EventSource, "muted" | "info" | "warning" | "su
 };
 
 // Carriers whose tracking will be auto-synced via API
-export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups"]);
+export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups", "fedex_freight"]);
 
 // Compact "5 min ago" / "2 h ago" formatter for sync timestamps
 export function formatRelativeTime(iso: string | null | undefined): string {
