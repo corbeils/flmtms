@@ -21,7 +21,7 @@ export const Route = createFileRoute("/shipments/$shipmentId_/edit")({
   component: EditShipment,
   head: ({ params }) => ({ meta: [{ title: `Edit ${params.shipmentId_.slice(0, 8)} — FIVES LINÉ TMS` }] }),
 });
-...
+
 function EditShipment() {
   const { shipmentId_: shipmentId } = Route.useParams();
   const navigate = useNavigate();
