@@ -14,9 +14,11 @@ import { useIsAdmin } from "@/lib/use-is-admin";
 import {
   CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
+  DIRECTION_LABEL, DIRECTION_TONE, DIRECTION_OPTIONS,
   API_TRACKED_CARRIERS, formatRelativeTime,
-  type Carrier, type ShipmentMode, type ShipmentStatus,
+  type Carrier, type ShipmentMode, type ShipmentStatus, type ShipmentDirection,
 } from "@/lib/shipment-meta";
+import { ArrowDownUp } from "lucide-react";
 
 export const Route = createFileRoute("/shipments/")({
   component: ShipmentsList,
@@ -32,6 +34,7 @@ interface Row {
   carrier: Carrier;
   mode: ShipmentMode;
   status: ShipmentStatus;
+  direction: ShipmentDirection;
   origin_city: string | null;
   destination_city: string | null;
   ship_date: string | null;
@@ -47,6 +50,8 @@ function ShipmentsList() {
   const [carrier, setCarrier] = useState<string>("all");
   const [mode, setMode] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
+  const [direction, setDirection] = useState<string>("all");
+  const [sortByDirection, setSortByDirection] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
@@ -54,9 +59,9 @@ function ShipmentsList() {
   async function reload() {
     const { data } = await supabase
       .from("shipments")
-      .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
+      .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, direction, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
       .order("created_at", { ascending: false });
-    setRows(data ?? []);
+    setRows((data ?? []) as Row[]);
   }
 
   useEffect(() => {
