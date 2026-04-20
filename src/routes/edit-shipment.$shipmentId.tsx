@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsAdmin } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
+import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,22 +75,22 @@ function EditShipment() {
   const { shipmentId } = Route.useParams();
   const navigate = useNavigate();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
+  const { roles } = useUserRoles();
+  const { user } = useAuth();
+  const isDispatcher = roles.includes("dispatcher");
+  const isBti = roles.includes("bti");
   const [form, setForm] = useState<FormState>(empty);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [denied, setDenied] = useState(false);
 
   function set<K extends keyof FormState>(k: K, v: FormState[K]) {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
   useEffect(() => {
-    // Wait until we know the user is admin before querying — RLS would otherwise return empty
     if (roleLoading) return;
-    if (!isAdmin) {
-      setLoading(false);
-      return;
-    }
     if (!shipmentId) {
       setNotFound(true);
       setLoading(false);
@@ -97,6 +98,7 @@ function EditShipment() {
     }
     let cancelled = false;
     setLoading(true);
+    setDenied(false);
     (async () => {
       const { data, error } = await supabase.from("shipments").select("*").eq("id", shipmentId).maybeSingle();
       if (cancelled) return;
