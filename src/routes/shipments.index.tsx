@@ -12,7 +12,7 @@ import { syncAllUpsTracking } from "@/lib/ups.functions";
 import { toast } from "sonner";
 import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import {
-  carrierLabel, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
+  carrierLabel, carrierBadgeStyle, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   MODE_OPTIONS, STATUS_OPTIONS,
   DIRECTION_LABEL, DIRECTION_TONE, DIRECTION_OPTIONS,
   API_TRACKED_CARRIERS, formatRelativeTime,
