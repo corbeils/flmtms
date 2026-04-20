@@ -100,7 +100,14 @@ function CarriersPage() {
 
   async function handleDelete(c: CarrierRow) {
     const { error } = await supabase.from("carriers").delete().eq("id", c.id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      if (error.code === "23503") {
+        return toast.error(
+          `Cannot delete ${c.name}: it is still assigned to one or more shipments. Reassign or remove those shipments first.`,
+        );
+      }
+      return toast.error(error.message);
+    }
     toast.success(`Deleted ${c.name}`);
     reload();
   }
