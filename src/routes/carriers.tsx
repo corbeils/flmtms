@@ -46,7 +46,7 @@ function CarriersPage() {
   async function reload() {
     const { data, error } = await supabase
       .from("carriers")
-      .select("id, code, name, supported_modes, is_default, archived_at, created_at")
+      .select("id, code, name, supported_modes, is_default, archived_at, created_at, tracking_url_template")
       .order("is_default", { ascending: false })
       .order("name", { ascending: true });
     if (error) {
@@ -252,6 +252,7 @@ function CarrierFormDialog({
   const [name, setName] = useState(initial?.name ?? "");
   const [code, setCode] = useState(initial?.code ?? "");
   const [modes, setModes] = useState<ShipmentMode[]>(initial?.supported_modes ?? []);
+  const [trackingUrlTemplate, setTrackingUrlTemplate] = useState(initial?.tracking_url_template ?? "");
   const [saving, setSaving] = useState(false);
 
   function toggleMode(m: ShipmentMode) {
@@ -262,16 +263,22 @@ function CarrierFormDialog({
     e.preventDefault();
     const trimmedName = name.trim();
     const trimmedCode = code.trim().toLowerCase().replace(/\s+/g, "_");
+    const trimmedTpl = trackingUrlTemplate.trim();
     if (!trimmedName || !trimmedCode) {
       toast.error("Name and code are required");
+      return;
+    }
+    if (trimmedTpl && !/^https?:\/\//i.test(trimmedTpl)) {
+      toast.error("Tracking URL must start with http:// or https://");
       return;
     }
     setSaving(true);
     try {
       if (isEdit && initial) {
-        const payload: { name: string; supported_modes: ShipmentMode[]; code?: string } = {
+        const payload: { name: string; supported_modes: ShipmentMode[]; tracking_url_template: string | null; code?: string } = {
           name: trimmedName,
           supported_modes: modes,
+          tracking_url_template: trimmedTpl || null,
         };
         if (!initial.is_default) payload.code = trimmedCode;
         const { error } = await supabase.from("carriers").update(payload).eq("id", initial.id);
@@ -283,6 +290,7 @@ function CarrierFormDialog({
           code: trimmedCode,
           supported_modes: modes,
           is_default: false,
+          tracking_url_template: trimmedTpl || null,
         });
         if (error) throw error;
         toast.success(`Created ${trimmedName}`);
@@ -332,6 +340,19 @@ function CarrierFormDialog({
               </label>
             ))}
           </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="carrier-tracking-url">Tracking URL template</Label>
+          <Input
+            id="carrier-tracking-url"
+            value={trackingUrlTemplate}
+            onChange={(e) => setTrackingUrlTemplate(e.target.value)}
+            placeholder="https://carrier.com/track?id={tracking_number}"
+          />
+          <p className="text-xs text-muted-foreground">
+            Use <code className="font-mono bg-muted px-1 rounded">{"{tracking_number}"}</code> as a placeholder.
+            Leave blank to disable the external tracking link.
+          </p>
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
