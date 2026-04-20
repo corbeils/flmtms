@@ -52,7 +52,7 @@ function Dashboard() {
   const inTransit = shipments.filter((s) => ["picked_up", "in_transit", "out_for_delivery", "customs"].includes(s.status)).length;
   const delivered = shipments.filter((s) => s.status === "delivered").length;
   const exceptions = shipments.filter((s) => s.status === "exception").length;
-  const recent = shipments.slice(0, 6);
+  const active = shipments.filter((s) => s.status !== "delivered" && s.status !== "cancelled");
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-8 max-w-[1400px] mx-auto">
