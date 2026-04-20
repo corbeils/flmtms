@@ -16,6 +16,7 @@ import { Route as ShipmentsIndexRouteImport } from './routes/shipments.index'
 import { Route as ShipmentsNewRouteImport } from './routes/shipments.new'
 import { Route as ShipmentsShipmentIdRouteImport } from './routes/shipments.$shipmentId'
 import { Route as HooksRefreshTrackingRouteImport } from './routes/hooks/refresh-tracking'
+import { Route as ShipmentsShipmentIdEditRouteImport } from './routes/shipments.$shipmentId.edit'
 
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
@@ -52,24 +53,31 @@ const HooksRefreshTrackingRoute = HooksRefreshTrackingRouteImport.update({
   path: '/hooks/refresh-tracking',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShipmentsShipmentIdEditRoute = ShipmentsShipmentIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ShipmentsShipmentIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/users': typeof UsersRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
-  '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
+  '/shipments/$shipmentId': typeof ShipmentsShipmentIdRouteWithChildren
   '/shipments/new': typeof ShipmentsNewRoute
   '/shipments/': typeof ShipmentsIndexRoute
+  '/shipments/$shipmentId/edit': typeof ShipmentsShipmentIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/users': typeof UsersRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
-  '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
+  '/shipments/$shipmentId': typeof ShipmentsShipmentIdRouteWithChildren
   '/shipments/new': typeof ShipmentsNewRoute
   '/shipments': typeof ShipmentsIndexRoute
+  '/shipments/$shipmentId/edit': typeof ShipmentsShipmentIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +85,10 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/users': typeof UsersRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
-  '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
+  '/shipments/$shipmentId': typeof ShipmentsShipmentIdRouteWithChildren
   '/shipments/new': typeof ShipmentsNewRoute
   '/shipments/': typeof ShipmentsIndexRoute
+  '/shipments/$shipmentId/edit': typeof ShipmentsShipmentIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/shipments/$shipmentId'
     | '/shipments/new'
     | '/shipments/'
+    | '/shipments/$shipmentId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/shipments/$shipmentId'
     | '/shipments/new'
     | '/shipments'
+    | '/shipments/$shipmentId/edit'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/shipments/$shipmentId'
     | '/shipments/new'
     | '/shipments/'
+    | '/shipments/$shipmentId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,7 +128,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   UsersRoute: typeof UsersRoute
   HooksRefreshTrackingRoute: typeof HooksRefreshTrackingRoute
-  ShipmentsShipmentIdRoute: typeof ShipmentsShipmentIdRoute
+  ShipmentsShipmentIdRoute: typeof ShipmentsShipmentIdRouteWithChildren
   ShipmentsNewRoute: typeof ShipmentsNewRoute
   ShipmentsIndexRoute: typeof ShipmentsIndexRoute
 }
@@ -172,15 +184,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HooksRefreshTrackingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shipments/$shipmentId/edit': {
+      id: '/shipments/$shipmentId/edit'
+      path: '/edit'
+      fullPath: '/shipments/$shipmentId/edit'
+      preLoaderRoute: typeof ShipmentsShipmentIdEditRouteImport
+      parentRoute: typeof ShipmentsShipmentIdRoute
+    }
   }
 }
+
+interface ShipmentsShipmentIdRouteChildren {
+  ShipmentsShipmentIdEditRoute: typeof ShipmentsShipmentIdEditRoute
+}
+
+const ShipmentsShipmentIdRouteChildren: ShipmentsShipmentIdRouteChildren = {
+  ShipmentsShipmentIdEditRoute: ShipmentsShipmentIdEditRoute,
+}
+
+const ShipmentsShipmentIdRouteWithChildren =
+  ShipmentsShipmentIdRoute._addFileChildren(ShipmentsShipmentIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   UsersRoute: UsersRoute,
   HooksRefreshTrackingRoute: HooksRefreshTrackingRoute,
-  ShipmentsShipmentIdRoute: ShipmentsShipmentIdRoute,
+  ShipmentsShipmentIdRoute: ShipmentsShipmentIdRouteWithChildren,
   ShipmentsNewRoute: ShipmentsNewRoute,
   ShipmentsIndexRoute: ShipmentsIndexRoute,
 }
