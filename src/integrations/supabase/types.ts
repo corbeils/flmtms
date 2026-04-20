@@ -131,7 +131,7 @@ export type Database = {
         Row: {
           actual_delivery: string | null
           cargo_description: string | null
-          carrier: Database["public"]["Enums"]["carrier"]
+          carrier: string
           created_at: string
           created_by: string
           customer_contact: string | null
@@ -175,7 +175,7 @@ export type Database = {
         Insert: {
           actual_delivery?: string | null
           cargo_description?: string | null
-          carrier: Database["public"]["Enums"]["carrier"]
+          carrier: string
           created_at?: string
           created_by: string
           customer_contact?: string | null
@@ -219,7 +219,7 @@ export type Database = {
         Update: {
           actual_delivery?: string | null
           cargo_description?: string | null
-          carrier?: Database["public"]["Enums"]["carrier"]
+          carrier?: string
           created_at?: string
           created_by?: string
           customer_contact?: string | null
@@ -260,7 +260,15 @@ export type Database = {
           weight_kg?: number | null
           width_cm?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "shipments_carrier_fkey"
+            columns: ["carrier"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -298,7 +306,6 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "dispatcher" | "viewer" | "bti"
-      carrier: "fedex" | "ups" | "clasquin" | "transport_bti" | "other"
       event_source: "manual" | "fedex_api" | "ups_api" | "system"
       shipment_direction: "inbound" | "outbound"
       shipment_mode: "courier" | "ltl" | "ftl" | "air" | "sea_fcl" | "sea_lcl"
@@ -440,7 +447,6 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "dispatcher", "viewer", "bti"],
-      carrier: ["fedex", "ups", "clasquin", "transport_bti", "other"],
       event_source: ["manual", "fedex_api", "ups_api", "system"],
       shipment_direction: ["inbound", "outbound"],
       shipment_mode: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],

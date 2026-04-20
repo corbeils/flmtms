@@ -1,6 +1,7 @@
 import type { Database } from "@/integrations/supabase/types";
 
-export type Carrier = Database["public"]["Enums"]["carrier"];
+// Carrier is now a free-form text referencing carriers.code (was an enum).
+export type Carrier = string;
 export type ShipmentMode = Database["public"]["Enums"]["shipment_mode"];
 export type ShipmentStatus = Database["public"]["Enums"]["shipment_status"];
 export type ShipmentDirection = "inbound" | "outbound";
@@ -35,7 +36,7 @@ export const SOURCE_TONE: Record<EventSource, "muted" | "info" | "warning" | "su
   system: "muted",
 };
 
-// Carriers whose tracking will be auto-synced via API
+// Carriers whose tracking will be auto-synced via API (matches carriers.code).
 export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups"]);
 
 // Compact "5 min ago" / "2 h ago" formatter for sync timestamps
@@ -54,13 +55,20 @@ export function formatRelativeTime(iso: string | null | undefined): string {
   return new Date(iso).toLocaleDateString();
 }
 
-export const CARRIER_LABEL: Record<Carrier, string> = {
+// Fallback labels for the 5 default carriers (used when the catalog hasn't loaded yet
+// or a code is unknown). The carriers table is the source of truth at runtime.
+export const CARRIER_LABEL_FALLBACK: Record<string, string> = {
   fedex: "FedEx",
   ups: "UPS",
   clasquin: "Clasquin",
   transport_bti: "Transport BTI",
   other: "Other",
 };
+
+export function carrierLabel(code: string | null | undefined, catalog?: Record<string, string>): string {
+  if (!code) return "—";
+  return catalog?.[code] ?? CARRIER_LABEL_FALLBACK[code] ?? code;
+}
 
 export const MODE_LABEL: Record<ShipmentMode, string> = {
   courier: "Courier",
@@ -92,7 +100,6 @@ export const STATUS_LABEL: Record<ShipmentStatus, string> = {
   cancelled: "Cancelled",
 };
 
-// Maps status -> visual tone (used by Badge variant)
 export const STATUS_TONE: Record<ShipmentStatus, "muted" | "info" | "warning" | "success" | "destructive"> = {
   draft: "muted",
   booked: "info",
@@ -105,15 +112,5 @@ export const STATUS_TONE: Record<ShipmentStatus, "muted" | "info" | "warning" | 
   cancelled: "muted",
 };
 
-export const CARRIER_OPTIONS = Object.entries(CARRIER_LABEL) as [Carrier, string][];
 export const MODE_OPTIONS = Object.entries(MODE_LABEL) as [ShipmentMode, string][];
 export const STATUS_OPTIONS = Object.entries(STATUS_LABEL) as [ShipmentStatus, string][];
-
-// Default carrier/mode pairings hint
-export const CARRIER_MODES: Record<Carrier, ShipmentMode[]> = {
-  fedex: ["courier"],
-  ups: ["courier"],
-  clasquin: ["ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
-  transport_bti: ["ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
-  other: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
-};
