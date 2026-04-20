@@ -10,6 +10,7 @@ import { Plus, Search, RefreshCw } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { syncAllUpsTracking } from "@/lib/ups.functions";
 import { toast } from "sonner";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import {
   CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
@@ -48,6 +49,7 @@ function ShipmentsList() {
   const [status, setStatus] = useState<string>("all");
   const [refreshing, setRefreshing] = useState(false);
   const refreshAll = useServerFn(syncAllUpsTracking);
+  const { isAdmin } = useIsAdmin();
 
   async function reload() {
     const { data } = await supabase
@@ -66,15 +68,15 @@ function ShipmentsList() {
     return () => { mounted = false; };
   }, []);
 
-  async function handleRefreshUps() {
+  async function handleSyncAll() {
     setRefreshing(true);
     try {
       const res = await refreshAll({ data: undefined });
-      toast.success(`Refreshed ${res.ok}/${res.total} UPS shipments — ${res.newEvents} new event${res.newEvents === 1 ? "" : "s"}`);
+      toast.success(`Synced ${res.ok}/${res.total} shipments — ${res.newEvents} new event${res.newEvents === 1 ? "" : "s"}`);
       if (res.failed > 0) toast.warning(`${res.failed} failed to sync`);
       await reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Refresh failed");
+      toast.error(e instanceof Error ? e.message : "Sync failed");
     } finally {
       setRefreshing(false);
     }
@@ -106,10 +108,12 @@ function ShipmentsList() {
           <p className="text-muted-foreground text-sm mt-1">{rows.length} total · {filtered.length} shown</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={handleRefreshUps} disabled={refreshing}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
-            {refreshing ? "Refreshing…" : "Refresh UPS"}
-          </Button>
+          {isAdmin && (
+            <Button variant="outline" onClick={handleSyncAll} disabled={refreshing} title="Refresh every UPS + FedEx shipment now">
+              <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
+              {refreshing ? "Syncing…" : "Sync all"}
+            </Button>
+          )}
           <Button asChild>
             <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
           </Button>
