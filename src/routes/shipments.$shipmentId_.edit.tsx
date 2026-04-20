@@ -82,11 +82,30 @@ function EditShipment() {
   }
 
   useEffect(() => {
+    // Wait until we know the user is admin before querying — RLS would otherwise return empty
+    if (roleLoading) return;
+    if (!isAdmin) {
+      setLoading(false);
+      return;
+    }
+    if (!shipmentId) {
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
+    setLoading(true);
     (async () => {
       const { data, error } = await supabase.from("shipments").select("*").eq("id", shipmentId).maybeSingle();
       if (cancelled) return;
-      if (error || !data) {
+      if (error) {
+        console.error("[edit shipment] load error", error, "id=", shipmentId);
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+      if (!data) {
+        console.warn("[edit shipment] no row for id=", shipmentId);
         setNotFound(true);
         setLoading(false);
         return;
@@ -126,7 +145,7 @@ function EditShipment() {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [shipmentId]);
+  }, [shipmentId, isAdmin, roleLoading]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
