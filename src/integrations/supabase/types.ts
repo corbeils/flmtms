@@ -262,13 +262,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "dispatcher" | "viewer" | "bti"
-      carrier:
-        | "fedex"
-        | "ups"
-        | "fedex_freight"
-        | "clasquin"
-        | "transport_bti"
-        | "other"
+      carrier: "fedex" | "ups" | "clasquin" | "transport_bti" | "other"
       event_source: "manual" | "fedex_api" | "ups_api" | "system"
       shipment_direction: "inbound" | "outbound"
       shipment_mode: "courier" | "ltl" | "ftl" | "air" | "sea_fcl" | "sea_lcl"
@@ -410,14 +404,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "dispatcher", "viewer", "bti"],
-      carrier: [
-        "fedex",
-        "ups",
-        "fedex_freight",
-        "clasquin",
-        "transport_bti",
-        "other",
-      ],
+      carrier: ["fedex", "ups", "clasquin", "transport_bti", "other"],
       event_source: ["manual", "fedex_api", "ups_api", "system"],
       shipment_direction: ["inbound", "outbound"],
       shipment_mode: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
