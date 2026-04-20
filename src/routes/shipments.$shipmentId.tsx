@@ -12,7 +12,7 @@ import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck, Refr
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { syncShipmentTracking } from "@/lib/ups.functions";
-import { useIsAdmin } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import {
   CARRIER_LABEL, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
   SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
@@ -98,6 +98,15 @@ function ShipmentDetail() {
   const [syncing, setSyncing] = useState(false);
   const syncFn = useServerFn(syncShipmentTracking);
   const { isAdmin } = useIsAdmin();
+  const { roles } = useUserRoles();
+  const isDispatcher = roles.includes("dispatcher");
+  const isBti = roles.includes("bti");
+  const canEdit =
+    !!shipment &&
+    (isAdmin ||
+      isDispatcher ||
+      (isBti && shipment.carrier === "transport_bti") ||
+      shipment.created_by === user?.id);
 
   async function load() {
     const [{ data: s }, { data: e }] = await Promise.all([
@@ -224,7 +233,7 @@ function ShipmentDetail() {
               {STATUS_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
             </SelectContent>
           </Select>
-          {isAdmin && (
+          {canEdit && (
             <Button asChild variant="outline" size="sm">
               <Link to="/edit-shipment/$shipmentId" params={{ shipmentId: shipment.id }}>
                 <Pencil className="h-4 w-4 mr-2" />Edit
