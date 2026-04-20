@@ -17,7 +17,7 @@ import {
   type Carrier, type ShipmentMode, type ShipmentStatus,
 } from "@/lib/shipment-meta";
 
-export const Route = createFileRoute("/shipments/$shipmentId_/edit")({
+export const Route = createFileRoute("/edit-shipment/$shipmentId")({
   component: EditShipment,
   head: ({ params }) => ({ meta: [{ title: `Edit ${params.shipmentId.slice(0, 8)} — FIVES LINÉ TMS` }] }),
 });
