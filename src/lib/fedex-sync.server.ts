@@ -95,14 +95,15 @@ export async function syncFedexShipment(shipment: {
 
   try {
     const token = await getFedexToken();
-    const carrierCode = "FDXE";
+    // Do NOT hardcode carrierCode — FedEx auto-detects the service (Express,
+    // Ground, Freight, International) from the tracking number when omitted.
+    // Forcing "FDXE" makes Ground/Freight numbers return "not found".
     const payload = {
       includeDetailedScans: true,
       trackingInfo: [
         {
           trackingNumberInfo: {
-            trackingNumber: shipment.tracking_number,
-            carrierCode,
+            trackingNumber: shipment.tracking_number.trim(),
           },
         },
       ],
