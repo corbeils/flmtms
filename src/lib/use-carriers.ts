@@ -8,6 +8,7 @@ export interface CarrierEntry {
   supported_modes: ShipmentMode[];
   is_default: boolean;
   archived_at: string | null;
+  tracking_url_template: string | null;
 }
 
 /**
@@ -25,7 +26,7 @@ export function useCarriers(includeArchived = false) {
     (async () => {
       const { data } = await supabase
         .from("carriers")
-        .select("code, name, supported_modes, is_default, archived_at")
+        .select("code, name, supported_modes, is_default, archived_at, tracking_url_template")
         .order("is_default", { ascending: false })
         .order("name", { ascending: true });
       if (cancelled) return;
@@ -42,7 +43,22 @@ export function useCarriers(includeArchived = false) {
     return m;
   }, [carriers]);
 
+  const trackingUrlMap = useMemo(() => {
+    const m: Record<string, string | null> = {};
+    for (const c of carriers) m[c.code] = c.tracking_url_template;
+    return m;
+  }, [carriers]);
+
   const options = useMemo(() => carriers.map((c) => [c.code, c.name] as [string, string]), [carriers]);
 
-  return { carriers, options, labelMap, loading };
+  return { carriers, options, labelMap, trackingUrlMap, loading };
+}
+
+/** Build a final tracking URL by substituting {tracking_number} into a template. */
+export function buildTrackingUrl(
+  template: string | null | undefined,
+  trackingNumber: string | null | undefined,
+): string | null {
+  if (!template || !trackingNumber) return null;
+  return template.replace(/\{tracking_number\}/gi, encodeURIComponent(trackingNumber));
 }
