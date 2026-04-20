@@ -192,7 +192,7 @@ function EditShipment() {
       cargo_description: d.cargo_description || null,
       notes: d.notes || null,
     };
-    const { error } = await supabase.from("shipments").update(payload).eq("id", shipmentId);
+    const { error } = await supabase.from("shipments").update(payload as never).eq("id", shipmentId);
     setSaving(false);
     if (error) {
       toast.error(error.message);
@@ -258,6 +258,14 @@ function EditShipment() {
         </Section>
 
         <Section title="Carrier & service" description="How the shipment moves">
+          <Field label="Direction *">
+            <Select value={form.direction} onValueChange={(v) => set("direction", v as ShipmentDirection)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {DIRECTION_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{DIRECTION_LABEL[v]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </Field>
           <Field label="Carrier *">
             <Select value={form.carrier} onValueChange={(v) => set("carrier", v as Carrier)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
