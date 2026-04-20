@@ -89,10 +89,11 @@ function ShipmentsList() {
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return rows.filter((r) => {
+    const out = rows.filter((r) => {
       if (carrier !== "all" && r.carrier !== carrier) return false;
       if (mode !== "all" && r.mode !== mode) return false;
       if (status !== "all" && r.status !== status) return false;
+      if (direction !== "all" && r.direction !== direction) return false;
       if (!term) return true;
       return (
         r.reference.toLowerCase().includes(term) ||
@@ -103,7 +104,11 @@ function ShipmentsList() {
         r.destination_city?.toLowerCase().includes(term)
       );
     });
-  }, [rows, q, carrier, mode, status]);
+    if (sortByDirection) {
+      return [...out].sort((a, b) => a.direction.localeCompare(b.direction));
+    }
+    return out;
+  }, [rows, q, carrier, mode, status, direction, sortByDirection]);
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-6 max-w-[1400px] mx-auto">
