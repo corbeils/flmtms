@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      carriers: {
+        Row: {
+          archived_at: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_default: boolean
+          name: string
+          supported_modes: Database["public"]["Enums"]["shipment_mode"][]
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          supported_modes?: Database["public"]["Enums"]["shipment_mode"][]
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          supported_modes?: Database["public"]["Enums"]["shipment_mode"][]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

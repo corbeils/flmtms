@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as CarriersRouteImport } from './routes/carriers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShipmentsIndexRouteImport } from './routes/shipments.index'
@@ -21,6 +22,11 @@ import { Route as EditShipmentShipmentIdRouteImport } from './routes/edit-shipme
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarriersRoute = CarriersRouteImport.update({
+  id: '/carriers',
+  path: '/carriers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -62,6 +68,7 @@ const EditShipmentShipmentIdRoute = EditShipmentShipmentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/carriers': typeof CarriersRoute
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/carriers': typeof CarriersRoute
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/carriers': typeof CarriersRoute
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/carriers'
     | '/users'
     | '/edit-shipment/$shipmentId'
     | '/hooks/refresh-tracking'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/carriers'
     | '/users'
     | '/edit-shipment/$shipmentId'
     | '/hooks/refresh-tracking'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/carriers'
     | '/users'
     | '/edit-shipment/$shipmentId'
     | '/hooks/refresh-tracking'
@@ -126,6 +138,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  CarriersRoute: typeof CarriersRoute
   UsersRoute: typeof UsersRoute
   EditShipmentShipmentIdRoute: typeof EditShipmentShipmentIdRoute
   HooksRefreshTrackingRoute: typeof HooksRefreshTrackingRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carriers': {
+      id: '/carriers'
+      path: '/carriers'
+      fullPath: '/carriers'
+      preLoaderRoute: typeof CarriersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -198,6 +218,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  CarriersRoute: CarriersRoute,
   UsersRoute: UsersRoute,
   EditShipmentShipmentIdRoute: EditShipmentShipmentIdRoute,
   HooksRefreshTrackingRoute: HooksRefreshTrackingRoute,
