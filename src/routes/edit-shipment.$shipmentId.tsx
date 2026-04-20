@@ -114,6 +114,17 @@ function EditShipment() {
         setLoading(false);
         return;
       }
+      // Permission check
+      const allowed =
+        isAdmin ||
+        isDispatcher ||
+        (isBti && data.carrier === "transport_bti") ||
+        data.created_by === user?.id;
+      if (!allowed) {
+        setDenied(true);
+        setLoading(false);
+        return;
+      }
       setForm({
         reference: data.reference ?? "",
         customer_name: data.customer_name ?? "",
@@ -150,7 +161,7 @@ function EditShipment() {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [shipmentId, isAdmin, roleLoading]);
+  }, [shipmentId, isAdmin, isDispatcher, isBti, roleLoading, user?.id]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -208,12 +219,12 @@ function EditShipment() {
     return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   }
 
-  if (!isAdmin) {
+  if (denied) {
     return (
       <div className="p-12 max-w-md mx-auto text-center space-y-4">
         <ShieldAlert className="h-10 w-10 mx-auto text-destructive" />
-        <h1 className="text-xl font-semibold">Admin access required</h1>
-        <p className="text-sm text-muted-foreground">Only administrators can edit shipment details.</p>
+        <h1 className="text-xl font-semibold">Access denied</h1>
+        <p className="text-sm text-muted-foreground">You don't have permission to edit this shipment.</p>
         <Button asChild variant="outline"><Link to="/shipments/$shipmentId" params={{ shipmentId }}>Back to shipment</Link></Button>
       </div>
     );
