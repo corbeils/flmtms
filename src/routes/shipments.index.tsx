@@ -51,7 +51,7 @@ function ShipmentsList() {
   const [mode, setMode] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
   const [direction, setDirection] = useState<string>("all");
-  const [sortByDirection, setSortByDirection] = useState(false);
+  const [sortBy, setSortBy] = useState<"none" | "direction" | "carrier">("none");
   const [refreshing, setRefreshing] = useState(false);
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
@@ -104,11 +104,16 @@ function ShipmentsList() {
         r.destination_city?.toLowerCase().includes(term)
       );
     });
-    if (sortByDirection) {
+    if (sortBy === "direction") {
       return [...out].sort((a, b) => a.direction.localeCompare(b.direction));
     }
+    if (sortBy === "carrier") {
+      return [...out].sort((a, b) =>
+        (CARRIER_LABEL[a.carrier] ?? a.carrier).localeCompare(CARRIER_LABEL[b.carrier] ?? b.carrier)
+      );
+    }
     return out;
-  }, [rows, q, carrier, mode, status, direction, sortByDirection]);
+  }, [rows, q, carrier, mode, status, direction, sortBy]);
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-6 max-w-[1400px] mx-auto">
@@ -156,8 +161,8 @@ function ShipmentsList() {
               <div className="col-span-1">
                 <button
                   type="button"
-                  onClick={() => setSortByDirection((s) => !s)}
-                  className={`inline-flex items-center gap-1 hover:text-foreground transition-colors ${sortByDirection ? "text-foreground" : ""}`}
+                  onClick={() => setSortBy((s) => (s === "direction" ? "none" : "direction"))}
+                  className={`inline-flex items-center gap-1 hover:text-foreground transition-colors ${sortBy === "direction" ? "text-foreground" : ""}`}
                   title="Sort by direction"
                 >
                   Dir <ArrowDownUp className="h-3 w-3" />
@@ -165,7 +170,16 @@ function ShipmentsList() {
               </div>
               <div className="col-span-2">Reference</div>
               <div className="col-span-2">Customer / PO</div>
-              <div className="col-span-2">Carrier · Mode</div>
+              <div className="col-span-2">
+                <button
+                  type="button"
+                  onClick={() => setSortBy((s) => (s === "carrier" ? "none" : "carrier"))}
+                  className={`inline-flex items-center gap-1 hover:text-foreground transition-colors ${sortBy === "carrier" ? "text-foreground" : ""}`}
+                  title="Sort by carrier"
+                >
+                  Carrier · Mode <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </div>
               <div className="col-span-2">Route</div>
               <div className="col-span-1">Dates</div>
               <div className="col-span-1">Synced</div>
