@@ -14,9 +14,38 @@ export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Sign in — TMS FIVES LINÉ MACHINES" }] }),
 });
 
-// ... keep existing code
+const schema = z.object({
+  email: z.string().trim().email("Invalid email").max(255),
+  password: z.string().min(6, "Min 6 characters").max(72),
+});
+
 function AuthPage() {
-// ... keep existing code
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const parsed = schema.safeParse({ email, password });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
+      if (error) throw error;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Authentication failed";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="min-h-screen flex bg-background">
       {/* Brand pane */}
