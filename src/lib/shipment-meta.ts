@@ -36,7 +36,7 @@ export const SOURCE_TONE: Record<EventSource, "muted" | "info" | "warning" | "su
 };
 
 // Carriers whose tracking will be auto-synced via API
-export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups", "fedex_freight"]);
+export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups"]);
 
 // Compact "5 min ago" / "2 h ago" formatter for sync timestamps
 export function formatRelativeTime(iso: string | null | undefined): string {
@@ -57,7 +57,6 @@ export function formatRelativeTime(iso: string | null | undefined): string {
 export const CARRIER_LABEL: Record<Carrier, string> = {
   fedex: "FedEx",
   ups: "UPS",
-  fedex_freight: "FedEx Freight",
   clasquin: "Clasquin",
   transport_bti: "Transport BTI",
   other: "Other",
@@ -114,7 +113,6 @@ export const STATUS_OPTIONS = Object.entries(STATUS_LABEL) as [ShipmentStatus, s
 export const CARRIER_MODES: Record<Carrier, ShipmentMode[]> = {
   fedex: ["courier"],
   ups: ["courier"],
-  fedex_freight: ["ltl", "ftl"],
   clasquin: ["ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
   transport_bti: ["ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
   other: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],

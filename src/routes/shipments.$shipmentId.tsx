@@ -77,7 +77,7 @@ function trackingUrl(carrier: Carrier, tn: string | null) {
   const t = encodeURIComponent(tn);
   switch (carrier) {
     case "fedex": return `https://www.fedex.com/fedextrack/?trknbr=${t}`;
-    case "fedex_freight": return `https://www.fedex.com/fedextrack/?trknbr=${t}`;
+    
     case "ups": return `https://www.ups.com/track?tracknum=${t}`;
     default: return null;
   }
