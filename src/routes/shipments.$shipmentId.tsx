@@ -226,7 +226,7 @@ function ShipmentDetail() {
           </Select>
           {isAdmin && (
             <Button asChild variant="outline" size="sm">
-              <Link to="/shipments/$shipmentId_/edit" params={{ shipmentId: shipment.id }}>
+              <Link to="/edit-shipment/$shipmentId" params={{ shipmentId: shipment.id }}>
                 <Pencil className="h-4 w-4 mr-2" />Edit
               </Link>
             </Button>
