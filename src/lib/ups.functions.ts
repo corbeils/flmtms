@@ -22,7 +22,7 @@ export const syncShipmentTracking = createServerFn({ method: "POST" })
     if (!shipment) throw new Error("Shipment not found");
     const s = shipment as { id: string; reference: string; tracking_number: string | null; carrier: string };
     if (s.carrier === "ups") return await syncUpsShipment(s);
-    if (s.carrier === "fedex" || s.carrier === "fedex_freight") return await syncFedexShipment(s);
+    if (s.carrier === "fedex") return await syncFedexShipment(s);
     return { shipmentId: s.id, reference: s.reference, ok: false, newEvents: 0, error: `Carrier ${s.carrier} is not auto-tracked` };
   });
 

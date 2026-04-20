@@ -89,13 +89,13 @@ export async function syncFedexShipment(shipment: {
   if (!shipment.tracking_number) {
     return { shipmentId: shipment.id, reference: shipment.reference, ok: false, newEvents: 0, error: "No tracking number" };
   }
-  if (shipment.carrier !== "fedex" && shipment.carrier !== "fedex_freight") {
+  if (shipment.carrier !== "fedex") {
     return { shipmentId: shipment.id, reference: shipment.reference, ok: false, newEvents: 0, error: "Not a FedEx shipment" };
   }
 
   try {
     const token = await getFedexToken();
-    const carrierCode = shipment.carrier === "fedex_freight" ? "FXFR" : "FDXE";
+    const carrierCode = "FDXE";
     const payload = {
       includeDetailedScans: true,
       trackingInfo: [
@@ -245,7 +245,7 @@ export async function syncAllActiveFedexShipments(): Promise<FedexSyncResult[]> 
   const { data, error } = await supabaseAdmin
     .from("shipments")
     .select("id, reference, tracking_number, carrier")
-    .in("carrier", ["fedex", "fedex_freight"])
+    .in("carrier", ["fedex"])
     .not("tracking_number", "is", null)
     .not("status", "in", "(delivered,cancelled)")
     .limit(200);
