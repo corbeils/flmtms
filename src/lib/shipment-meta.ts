@@ -70,6 +70,21 @@ export function carrierLabel(code: string | null | undefined, catalog?: Record<s
   return catalog?.[code] ?? CARRIER_LABEL_FALLBACK[code] ?? code;
 }
 
+// Brand-tinted background/text for the carrier badge. Returns inline style
+// for known carriers, or null to keep the default "muted" badge variant.
+const CARRIER_BADGE_COLORS: Record<string, { bg: string; fg: string }> = {
+  ups: { bg: "#5a3a1b", fg: "#ffffff" },           // UPS brown
+  fedex: { bg: "#ff6600", fg: "#ffffff" },         // FedEx orange
+  dhl: { bg: "#ffcc00", fg: "#1a1a1a" },           // DHL yellow
+  transport_bti: { bg: "#0a2540", fg: "#ffffff" }, // BTI dark blue
+};
+
+export function carrierBadgeStyle(code: string | null | undefined): React.CSSProperties | undefined {
+  if (!code) return undefined;
+  const c = CARRIER_BADGE_COLORS[code];
+  return c ? { backgroundColor: c.bg, color: c.fg, borderColor: "transparent" } : undefined;
+}
+
 export const MODE_LABEL: Record<ShipmentMode, string> = {
   courier: "Courier",
   ltl: "LTL",
