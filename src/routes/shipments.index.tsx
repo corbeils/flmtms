@@ -14,9 +14,11 @@ import { useIsAdmin } from "@/lib/use-is-admin";
 import {
   CARRIER_LABEL, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   CARRIER_OPTIONS, MODE_OPTIONS, STATUS_OPTIONS,
+  DIRECTION_LABEL, DIRECTION_TONE, DIRECTION_OPTIONS,
   API_TRACKED_CARRIERS, formatRelativeTime,
-  type Carrier, type ShipmentMode, type ShipmentStatus,
+  type Carrier, type ShipmentMode, type ShipmentStatus, type ShipmentDirection,
 } from "@/lib/shipment-meta";
+import { ArrowDownUp } from "lucide-react";
 
 export const Route = createFileRoute("/shipments/")({
   component: ShipmentsList,
@@ -32,6 +34,7 @@ interface Row {
   carrier: Carrier;
   mode: ShipmentMode;
   status: ShipmentStatus;
+  direction: ShipmentDirection;
   origin_city: string | null;
   destination_city: string | null;
   ship_date: string | null;
@@ -47,6 +50,8 @@ function ShipmentsList() {
   const [carrier, setCarrier] = useState<string>("all");
   const [mode, setMode] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
+  const [direction, setDirection] = useState<string>("all");
+  const [sortByDirection, setSortByDirection] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
@@ -54,9 +59,9 @@ function ShipmentsList() {
   async function reload() {
     const { data } = await supabase
       .from("shipments")
-      .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
+      .select("id, reference, customer_name, po_number, tracking_number, carrier, mode, status, direction, origin_city, destination_city, ship_date, estimated_delivery, last_tracked_at, last_tracking_error")
       .order("created_at", { ascending: false });
-    setRows(data ?? []);
+    setRows((data ?? []) as Row[]);
   }
 
   useEffect(() => {
@@ -84,10 +89,11 @@ function ShipmentsList() {
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return rows.filter((r) => {
+    const out = rows.filter((r) => {
       if (carrier !== "all" && r.carrier !== carrier) return false;
       if (mode !== "all" && r.mode !== mode) return false;
       if (status !== "all" && r.status !== status) return false;
+      if (direction !== "all" && r.direction !== direction) return false;
       if (!term) return true;
       return (
         r.reference.toLowerCase().includes(term) ||
@@ -98,7 +104,11 @@ function ShipmentsList() {
         r.destination_city?.toLowerCase().includes(term)
       );
     });
-  }, [rows, q, carrier, mode, status]);
+    if (sortByDirection) {
+      return [...out].sort((a, b) => a.direction.localeCompare(b.direction));
+    }
+    return out;
+  }, [rows, q, carrier, mode, status, direction, sortByDirection]);
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-6 max-w-[1400px] mx-auto">
@@ -122,10 +132,11 @@ function ShipmentsList() {
 
       <Card className="p-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-4 relative">
+          <div className="md:col-span-12 lg:col-span-4 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ref, PO, tracking, city…" className="pl-9" />
           </div>
+          <FilterSelect value={direction} onChange={setDirection} options={DIRECTION_OPTIONS} labels={DIRECTION_LABEL} placeholder="All directions" />
           <FilterSelect value={carrier} onChange={setCarrier} options={CARRIER_OPTIONS} labels={CARRIER_LABEL} placeholder="All carriers" />
           <FilterSelect value={mode} onChange={setMode} options={MODE_OPTIONS} labels={MODE_LABEL} placeholder="All modes" />
           <FilterSelect value={status} onChange={setStatus} options={STATUS_OPTIONS} labels={STATUS_LABEL} placeholder="All statuses" />
@@ -142,11 +153,21 @@ function ShipmentsList() {
         ) : (
           <>
             <div className="hidden lg:grid grid-cols-12 px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground border-b bg-muted/40">
+              <div className="col-span-1">
+                <button
+                  type="button"
+                  onClick={() => setSortByDirection((s) => !s)}
+                  className={`inline-flex items-center gap-1 hover:text-foreground transition-colors ${sortByDirection ? "text-foreground" : ""}`}
+                  title="Sort by direction"
+                >
+                  Dir <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </div>
               <div className="col-span-2">Reference</div>
               <div className="col-span-2">Customer / PO</div>
               <div className="col-span-2">Carrier · Mode</div>
               <div className="col-span-2">Route</div>
-              <div className="col-span-2">Dates</div>
+              <div className="col-span-1">Dates</div>
               <div className="col-span-1">Synced</div>
               <div className="col-span-1 text-right">Status</div>
             </div>
@@ -156,6 +177,9 @@ function ShipmentsList() {
                 return (
                   <Link key={r.id} to="/shipments/$shipmentId" params={{ shipmentId: r.id }} className="block hover:bg-muted/40 transition-colors">
                     <div className="px-6 py-4 grid grid-cols-12 gap-3 items-center text-sm">
+                      <div className="col-span-12 lg:col-span-1">
+                        <Badge variant={DIRECTION_TONE[r.direction]}>{DIRECTION_LABEL[r.direction]}</Badge>
+                      </div>
                       <div className="col-span-12 lg:col-span-2">
                         <div className="font-mono font-medium">{r.reference}</div>
                         {r.tracking_number && <div className="text-xs text-muted-foreground font-mono truncate">{r.tracking_number}</div>}
@@ -171,7 +195,7 @@ function ShipmentsList() {
                       <div className="col-span-6 lg:col-span-2 truncate">
                         {r.origin_city ?? "—"} → {r.destination_city ?? "—"}
                       </div>
-                      <div className="col-span-3 lg:col-span-2 text-xs text-muted-foreground">
+                      <div className="col-span-3 lg:col-span-1 text-xs text-muted-foreground">
                         <div>Ship: {r.ship_date ? new Date(r.ship_date).toLocaleDateString() : "—"}</div>
                         <div>ETA: {r.estimated_delivery ? new Date(r.estimated_delivery).toLocaleDateString() : "—"}</div>
                       </div>
