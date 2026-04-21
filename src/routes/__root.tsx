@@ -128,9 +128,9 @@ function AppShell() {
           <SidebarLink to="/" icon={<LayoutDashboard className="h-4 w-4" />} label="Dashboard" />
           <SidebarLink to="/shipments" icon={<Package className="h-4 w-4" />} label="Shipments" />
           <SidebarLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New shipment" />
+          <SidebarLink to="/news" icon={<Newspaper className="h-4 w-4" />} label="News" />
           {isAdmin && (
             <>
-              <SidebarLink to="/news" icon={<Newspaper className="h-4 w-4" />} label="News" />
               <SidebarLink to="/carriers" icon={<Truck className="h-4 w-4" />} label="Carriers" />
               <SidebarLink to="/users" icon={<Users className="h-4 w-4" />} label="Users" />
             </>

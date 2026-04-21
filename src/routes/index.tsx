@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Package, Truck, AlertTriangle, CheckCircle2, Plus, Newspaper } from "lucide-react";
 import { carrierLabel, carrierBadgeStyle, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStatus, type Carrier, type ShipmentMode } from "@/lib/shipment-meta";
 import { useCarriers } from "@/lib/use-carriers";
-import { useIsAdmin } from "@/lib/use-is-admin";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -43,7 +42,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [latestNews, setLatestNews] = useState<LatestNews | null>(null);
   const { labelMap: carrierMap } = useCarriers(true);
-  const { isAdmin } = useIsAdmin();
+  
 
   useEffect(() => {
     let mounted = true;
@@ -91,8 +90,8 @@ function Dashboard() {
         <KpiCard label="Exceptions" value={exceptions} icon={<AlertTriangle className="h-4 w-4" />} tone="destructive" />
       </div>
 
-      {latestNews && (() => {
-        const cardInner = (
+      {latestNews && (
+        <Link to="/news/$slug" params={{ slug: latestNews.slug }} className="block group">
           <Card className="p-0 overflow-hidden transition-shadow hover:shadow-md">
             <div className="grid md:grid-cols-[260px_1fr]">
               {latestNews.cover_image_url ? (
@@ -113,21 +112,14 @@ function Dashboard() {
                 </div>
                 <h2 className="text-xl font-semibold tracking-tight group-hover:text-primary transition-colors">{latestNews.title}</h2>
                 {latestNews.excerpt && <p className="text-sm text-muted-foreground line-clamp-2">{latestNews.excerpt}</p>}
-                {isAdmin && (
-                  <div className="text-xs text-primary font-medium inline-flex items-center pt-1">
-                    Read more <ArrowRight className="h-3 w-3 ml-1" />
-                  </div>
-                )}
+                <div className="text-xs text-primary font-medium inline-flex items-center pt-1">
+                  Read more <ArrowRight className="h-3 w-3 ml-1" />
+                </div>
               </div>
             </div>
           </Card>
-        );
-        return isAdmin ? (
-          <Link to="/news/$slug" params={{ slug: latestNews.slug }} className="block group">{cardInner}</Link>
-        ) : (
-          <div className="block group">{cardInner}</div>
-        );
-      })()}
+        </Link>
+      )}
 
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b">
