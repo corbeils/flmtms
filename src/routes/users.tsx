@@ -351,7 +351,6 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="dispatcher">Dispatcher</SelectItem>
                 <SelectItem value="carrier">Carrier</SelectItem>
                 <SelectItem value="fives">Fives (read-only)</SelectItem>
               </SelectContent>
