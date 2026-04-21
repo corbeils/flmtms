@@ -66,7 +66,7 @@ export const Route = createFileRoute("/users")({
   head: () => ({ meta: [{ title: "Users — FIVES LINÉ TMS" }] }),
 });
 
-type Role = "admin" | "dispatcher" | "carrier" | "fives";
+type Role = "admin" | "carrier" | "fives";
 
 interface ManagedUser {
   user_id: string;
@@ -229,7 +229,6 @@ function UserRow({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="admin">Admin</SelectItem>
-            <SelectItem value="dispatcher">Dispatcher</SelectItem>
             <SelectItem value="carrier">Carrier</SelectItem>
             <SelectItem value="fives">Fives (read-only)</SelectItem>
           </SelectContent>
@@ -270,7 +269,7 @@ const createFormSchema = z.object({
   email: z.string().email("Invalid email").max(255),
   password: z.string().min(8, "Min 8 characters").max(72),
   full_name: z.string().trim().max(100),
-  role: z.enum(["admin", "dispatcher", "carrier", "fives"]),
+  role: z.enum(["admin", "carrier", "fives"]),
 });
 
 function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
@@ -278,7 +277,7 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<Role>("dispatcher");
+  const [role, setRole] = useState<Role>("carrier");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -297,7 +296,7 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
       setEmail("");
       setPassword("");
       setFullName("");
-      setRole("dispatcher");
+      setRole("carrier");
       onCreated();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to create user");

@@ -20,7 +20,7 @@ export interface CarrierEntry {
  *
  * The list is automatically restricted to carriers the current user has access to
  * (via `user_carrier_access`) when they have the `carrier` role or are carrier-only.
- * Admins, dispatchers and fives always see the full catalog (subject to includeArchived).
+ * Admins and fives always see the full catalog (subject to includeArchived).
  */
 export function useCarriers(includeArchived = false) {
   const [carriers, setCarriers] = useState<CarrierEntry[]>([]);
