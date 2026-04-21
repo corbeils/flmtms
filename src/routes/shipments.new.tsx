@@ -185,7 +185,7 @@ function NewShipment() {
             <Select
               value={form.carrier}
               onValueChange={(v) => set("carrier", v as Carrier)}
-              disabled={isCarrierOnly}
+              disabled={isCarrierOnly && accessibleCarriers.length <= 1}
             >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
