@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 
-export type AppRole = "admin" | "dispatcher" | "viewer" | "bti";
+export type AppRole = "admin" | "dispatcher" | "viewer";
 
 export function useUserRoles() {
   const { user, loading: authLoading } = useAuth();
@@ -52,13 +52,76 @@ export function useIsAdmin() {
   return { isAdmin: roles.includes("admin"), loading };
 }
 
+/**
+ * Returns the carrier codes the current user has explicit access to,
+ * via the `user_carrier_access` table.
+ */
+export function useCarrierAccess() {
+  const { user, loading: authLoading } = useAuth();
+  const [carriers, setCarriers] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (authLoading) {
+      setLoading(true);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (!user) {
+      setCarriers([]);
+      setLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    setLoading(true);
+    supabase
+      .from("user_carrier_access")
+      .select("carrier_code")
+      .eq("user_id", user.id)
+      .then(({ data }) => {
+        if (!cancelled) {
+          setCarriers((data ?? []).map((r) => r.carrier_code as string));
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading]);
+
+  return { carriers, loading };
+}
+
+/**
+ * "Carrier-only" user = has at least one carrier access AND no broader role
+ * (admin / dispatcher / viewer). Mirrors the SQL `is_carrier_only_user()` helper.
+ */
+export function useIsCarrierOnly() {
+  const { roles, loading: rolesLoading } = useUserRoles();
+  const { carriers, loading: carriersLoading } = useCarrierAccess();
+
+  const loading = rolesLoading || carriersLoading;
+  const hasBroaderRole =
+    roles.includes("admin") || roles.includes("dispatcher") || roles.includes("viewer");
+  const isCarrierOnly = carriers.length > 0 && !hasBroaderRole;
+
+  return { isCarrierOnly, carriers, loading };
+}
+
+/**
+ * Backwards-compatible helper for code that still talks about "BTI-only" users.
+ * Resolves to true when the user is carrier-only AND `transport_bti` is among
+ * their accessible carriers.
+ */
 export function useIsBti() {
-  const { roles, loading } = useUserRoles();
-  // "BTI-only" = has bti role and no broader role
-  const isBtiOnly =
-    roles.includes("bti") &&
-    !roles.includes("admin") &&
-    !roles.includes("dispatcher") &&
-    !roles.includes("viewer");
-  return { isBti: roles.includes("bti"), isBtiOnly, loading };
+  const { isCarrierOnly, carriers, loading } = useIsCarrierOnly();
+  const hasBti = carriers.includes("transport_bti");
+  return { isBti: hasBti, isBtiOnly: isCarrierOnly && hasBti, loading };
 }

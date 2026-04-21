@@ -12,7 +12,7 @@ import { ArrowLeft, Trash2, ExternalLink, MapPin, Package, Calendar, Truck, Refr
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { syncShipmentTracking } from "@/lib/ups.functions";
-import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles, useCarrierAccess } from "@/lib/use-is-admin";
 import {
   carrierLabel, MODE_LABEL, MODE_DESCRIPTION, STATUS_LABEL, STATUS_TONE, STATUS_OPTIONS,
   SOURCE_LABEL, SOURCE_TONE, API_TRACKED_CARRIERS, formatRelativeTime,
@@ -99,14 +99,15 @@ function ShipmentDetail() {
   const syncFn = useServerFn(syncShipmentTracking);
   const { isAdmin } = useIsAdmin();
   const { roles } = useUserRoles();
+  const { carriers: accessibleCarriers } = useCarrierAccess();
   const { labelMap: carrierMap, trackingUrlMap } = useCarriers(true);
   const isDispatcher = roles.includes("dispatcher");
-  const isBti = roles.includes("bti");
+  const isCarrierUser = !!shipment && accessibleCarriers.includes(shipment.carrier);
   const canEdit =
     !!shipment &&
     (isAdmin ||
       isDispatcher ||
-      (isBti && shipment.carrier === "transport_bti") ||
+      isCarrierUser ||
       shipment.created_by === user?.id);
 
   async function load() {

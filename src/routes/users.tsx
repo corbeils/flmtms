@@ -66,7 +66,7 @@ export const Route = createFileRoute("/users")({
   head: () => ({ meta: [{ title: "Users — FIVES LINÉ TMS" }] }),
 });
 
-type Role = "admin" | "dispatcher" | "viewer" | "bti";
+type Role = "admin" | "dispatcher" | "viewer";
 
 interface ManagedUser {
   user_id: string;
@@ -231,7 +231,6 @@ function UserRow({
             <SelectItem value="admin">Admin</SelectItem>
             <SelectItem value="dispatcher">Dispatcher</SelectItem>
             <SelectItem value="viewer">Viewer</SelectItem>
-            <SelectItem value="bti">BTI (Transport BTI only)</SelectItem>
           </SelectContent>
         </Select>
       </TableCell>
@@ -270,7 +269,7 @@ const createFormSchema = z.object({
   email: z.string().email("Invalid email").max(255),
   password: z.string().min(8, "Min 8 characters").max(72),
   full_name: z.string().trim().max(100),
-  role: z.enum(["admin", "dispatcher", "viewer", "bti"]),
+  role: z.enum(["admin", "dispatcher", "viewer"]),
 });
 
 function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
@@ -354,9 +353,11 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="dispatcher">Dispatcher</SelectItem>
                 <SelectItem value="viewer">Viewer</SelectItem>
-                <SelectItem value="bti">BTI (Transport BTI only)</SelectItem>
               </SelectContent>
             </Select>
+            <p className="text-xs text-muted-foreground">
+              To grant access to a specific carrier instead, manage users from the Carriers page.
+            </p>
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

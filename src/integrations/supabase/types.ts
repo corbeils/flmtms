@@ -273,6 +273,38 @@ export type Database = {
           },
         ]
       }
+      user_carrier_access: {
+        Row: {
+          carrier_code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          carrier_code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          carrier_code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_carrier_access_carrier_code_fkey"
+            columns: ["carrier_code"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -299,6 +331,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_carrier_access: {
+        Args: { _carrier_code: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -306,6 +342,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_carrier_only_user: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "dispatcher" | "viewer" | "bti"
