@@ -399,7 +399,7 @@ export type Database = {
       is_carrier_only_user: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "admin" | "dispatcher" | "viewer" | "bti"
+      app_role: "admin" | "dispatcher" | "viewer" | "bti" | "fives"
       event_source: "manual" | "fedex_api" | "ups_api" | "system"
       shipment_direction: "inbound" | "outbound"
       shipment_mode: "courier" | "ltl" | "ftl" | "air" | "sea_fcl" | "sea_lcl"
@@ -540,7 +540,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "dispatcher", "viewer", "bti"],
+      app_role: ["admin", "dispatcher", "viewer", "bti", "fives"],
       event_source: ["manual", "fedex_api", "ups_api", "system"],
       shipment_direction: ["inbound", "outbound"],
       shipment_mode: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
