@@ -66,7 +66,7 @@ export const Route = createFileRoute("/users")({
   head: () => ({ meta: [{ title: "Users — FIVES LINÉ TMS" }] }),
 });
 
-type Role = "admin" | "dispatcher" | "viewer" | "fives";
+type Role = "admin" | "dispatcher" | "carrier" | "fives";
 
 interface ManagedUser {
   user_id: string;
