@@ -243,12 +243,16 @@ export async function syncFedexShipment(shipment: {
 }
 
 export async function syncAllActiveFedexShipments(): Promise<FedexSyncResult[]> {
+  // Include active shipments + recently delivered (within 5 days) for final tracking updates.
+  // Skip cancelled and shipments delivered more than 5 days ago to save API quota.
+  const cutoff = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const { data, error } = await supabaseAdmin
     .from("shipments")
-    .select("id, reference, tracking_number, carrier")
-    .in("carrier", ["fedex"])
+    .select("id, reference, tracking_number, carrier, status, actual_delivery")
+    .eq("carrier", "fedex")
     .not("tracking_number", "is", null)
-    .not("status", "in", "(delivered,cancelled)")
+    .neq("status", "cancelled")
+    .or(`status.neq.delivered,actual_delivery.gte.${cutoff}`)
     .limit(200);
 
   if (error) throw new Error(error.message);

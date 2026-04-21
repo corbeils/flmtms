@@ -225,6 +225,11 @@ function ShipmentDetail() {
     buildTrackingUrl(trackingUrlMap[shipment.carrier], shipment.tracking_number) ??
     fallbackTrackingUrl(shipment.carrier, shipment.tracking_number);
   const apiTracked = API_TRACKED_CARRIERS.has(shipment.carrier) && !!shipment.tracking_number;
+  // Hide manual Sync button for shipments delivered more than 5 days ago
+  const deliveredDaysAgo = shipment.status === "delivered" && shipment.actual_delivery
+    ? Math.floor((Date.now() - new Date(shipment.actual_delivery).getTime()) / (24 * 60 * 60 * 1000))
+    : 0;
+  const syncable = apiTracked && !(shipment.status === "delivered" && deliveredDaysAgo > 5);
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-6 max-w-6xl mx-auto">
@@ -244,7 +249,7 @@ function ShipmentDetail() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {apiTracked && (
+          {syncable && (
             <Button variant="outline" size="sm" onClick={syncNow} disabled={syncing}>
               <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
               {syncing ? "Syncing…" : "Sync now"}
