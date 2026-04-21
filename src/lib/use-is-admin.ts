@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 
-export type AppRole = "admin" | "dispatcher" | "carrier" | "fives";
+export type AppRole = "admin" | "carrier" | "fives";
 
 export function useUserRoles() {
   const { user, loading: authLoading } = useAuth();
@@ -58,7 +58,7 @@ export function useIsAdmin() {
  */
 export function useIsFives() {
   const { roles, loading } = useUserRoles();
-  const isFives = roles.includes("fives") && !roles.includes("admin") && !roles.includes("dispatcher");
+  const isFives = roles.includes("fives") && !roles.includes("admin");
   return { isFives, loading };
 }
 
@@ -68,7 +68,7 @@ export function useIsFives() {
  */
 export function useCanWriteShipments() {
   const { roles, loading } = useUserRoles();
-  const canWrite = roles.includes("admin") || roles.includes("dispatcher");
+  const canWrite = roles.includes("admin");
   return { canWrite, loading };
 }
 
@@ -129,7 +129,7 @@ export function useIsCarrierOnly() {
 
   const loading = rolesLoading || carriersLoading;
   const hasBroaderRole =
-    roles.includes("admin") || roles.includes("dispatcher") || roles.includes("carrier") || roles.includes("fives");
+    roles.includes("admin") || roles.includes("carrier") || roles.includes("fives");
   const isCarrierOnly = carriers.length > 0 && !hasBroaderRole;
 
   return { isCarrierOnly, carriers, loading };

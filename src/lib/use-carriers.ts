@@ -20,7 +20,7 @@ export interface CarrierEntry {
  *
  * The list is automatically restricted to carriers the current user has access to
  * (via `user_carrier_access`) when they have the `carrier` role or are carrier-only.
- * Admins, dispatchers and fives always see the full catalog (subject to includeArchived).
+ * Admins and fives always see the full catalog (subject to includeArchived).
  */
 export function useCarriers(includeArchived = false) {
   const [carriers, setCarriers] = useState<CarrierEntry[]>([]);
@@ -45,10 +45,10 @@ export function useCarriers(includeArchived = false) {
   }, [includeArchived]);
 
   // Restrict the visible list for users who only have access to specific carriers.
-  // Admin / dispatcher / fives see everything; the 'carrier' role and carrier-only
+  // Admin / fives see everything; the 'carrier' role and carrier-only
   // users see only the carriers explicitly granted to them.
   const isPrivileged =
-    roles.includes("admin") || roles.includes("dispatcher") || roles.includes("fives");
+    roles.includes("admin") || roles.includes("fives");
   const restrict = !isPrivileged && (roles.includes("carrier") || accessibleCodes.length > 0);
 
   const visibleCarriers = useMemo(() => {
