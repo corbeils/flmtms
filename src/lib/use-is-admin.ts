@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 
-export type AppRole = "admin" | "dispatcher" | "viewer";
+export type AppRole = "admin" | "dispatcher" | "viewer" | "fives";
 
 export function useUserRoles() {
   const { user, loading: authLoading } = useAuth();
@@ -50,6 +50,26 @@ export function useUserRoles() {
 export function useIsAdmin() {
   const { roles, loading } = useUserRoles();
   return { isAdmin: roles.includes("admin"), loading };
+}
+
+/**
+ * "Fives" users are read-only: they can view all shipments but cannot
+ * create, update, or delete anything. They also cannot see Users / Carriers menus.
+ */
+export function useIsFives() {
+  const { roles, loading } = useUserRoles();
+  const isFives = roles.includes("fives") && !roles.includes("admin") && !roles.includes("dispatcher");
+  return { isFives, loading };
+}
+
+/**
+ * True when the current user is allowed to mutate shipments (create/edit).
+ * Admins and dispatchers can write; viewers and fives cannot.
+ */
+export function useCanWriteShipments() {
+  const { roles, loading } = useUserRoles();
+  const canWrite = roles.includes("admin") || roles.includes("dispatcher");
+  return { canWrite, loading };
 }
 
 /**
