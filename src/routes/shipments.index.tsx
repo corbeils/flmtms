@@ -57,10 +57,8 @@ function ShipmentsList() {
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
   const { isFives, loading: fivesLoading } = useIsFives();
-  const { roles } = useUserRoles();
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers();
-  const isDispatcher = roles.includes("dispatcher");
-  const canSeeAllCarriers = isAdmin || isDispatcher;
+  const canSeeAllCarriers = isAdmin;
   const visibleCarrierOptions = useMemo(
     () => (canSeeAllCarriers ? carrierOptions : carrierOptions.filter(([v]) => v === "transport_bti")),
     [canSeeAllCarriers, carrierOptions],

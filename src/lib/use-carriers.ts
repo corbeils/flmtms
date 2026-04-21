@@ -45,10 +45,10 @@ export function useCarriers(includeArchived = false) {
   }, [includeArchived]);
 
   // Restrict the visible list for users who only have access to specific carriers.
-  // Admin / dispatcher / fives see everything; the 'carrier' role and carrier-only
+  // Admin / fives see everything; the 'carrier' role and carrier-only
   // users see only the carriers explicitly granted to them.
   const isPrivileged =
-    roles.includes("admin") || roles.includes("dispatcher") || roles.includes("fives");
+    roles.includes("admin") || roles.includes("fives");
   const restrict = !isPrivileged && (roles.includes("carrier") || accessibleCodes.length > 0);
 
   const visibleCarriers = useMemo(() => {

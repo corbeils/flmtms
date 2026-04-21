@@ -76,10 +76,8 @@ function EditShipment() {
   const { shipmentId } = Route.useParams();
   const navigate = useNavigate();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
-  const { roles } = useUserRoles();
   const { carriers: accessibleCarriers } = useCarrierAccess();
   const { user } = useAuth();
-  const isDispatcher = roles.includes("dispatcher");
   const isBti = accessibleCarriers.includes("transport_bti");
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers(true);
   const [form, setForm] = useState<FormState>(empty);
@@ -120,7 +118,6 @@ function EditShipment() {
       // Permission check
       const allowed =
         isAdmin ||
-        isDispatcher ||
         (isBti && data.carrier === "transport_bti") ||
         data.created_by === user?.id;
       if (!allowed) {
@@ -164,7 +161,7 @@ function EditShipment() {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [shipmentId, isAdmin, isDispatcher, isBti, roleLoading, user?.id]);
+  }, [shipmentId, isAdmin, isBti, roleLoading, user?.id]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
