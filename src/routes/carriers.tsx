@@ -364,3 +364,203 @@ function CarrierFormDialog({
     </DialogContent>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Manage carrier users dialog
+// ---------------------------------------------------------------------------
+
+interface CarrierUserRow {
+  user_id: string;
+  email: string;
+  full_name: string;
+  granted_at: string;
+}
+
+interface AllUserRow {
+  user_id: string;
+  email: string;
+  full_name: string;
+}
+
+async function authHeaders() {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token
+    ? { Authorization: `Bearer ${data.session.access_token}` }
+    : {};
+}
+
+function ManageCarrierUsersButton({ carrier }: { carrier: CarrierRow }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" title="Manage user access">
+          <Users className="h-3.5 w-3.5" />
+        </Button>
+      </DialogTrigger>
+      {open && <ManageCarrierUsersDialog carrier={carrier} onClose={() => setOpen(false)} />}
+    </Dialog>
+  );
+}
+
+function ManageCarrierUsersDialog({
+  carrier,
+  onClose,
+}: {
+  carrier: CarrierRow;
+  onClose: () => void;
+}) {
+  const [granted, setGranted] = useState<CarrierUserRow[]>([]);
+  const [allUsers, setAllUsers] = useState<AllUserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<string>("");
+
+  async function refresh() {
+    setLoading(true);
+    try {
+      const headers = await authHeaders();
+      const [gr, all] = await Promise.all([
+        listCarrierUsers({ headers, data: { carrier_code: carrier.code } } as any),
+        listUsers({ headers } as any),
+      ]);
+      setGranted(gr.users as CarrierUserRow[]);
+      setAllUsers(
+        (all.users as AllUserRow[]).map((u) => ({
+          user_id: u.user_id,
+          email: u.email,
+          full_name: u.full_name,
+        })),
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to load");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carrier.code]);
+
+  async function grant() {
+    if (!selectedUser) return;
+    setBusy(selectedUser);
+    try {
+      const headers = await authHeaders();
+      await addCarrierAccess({
+        headers,
+        data: { user_id: selectedUser, carrier_code: carrier.code },
+      } as any);
+      toast.success("Access granted");
+      setSelectedUser("");
+      await refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function revoke(userId: string) {
+    setBusy(userId);
+    try {
+      const headers = await authHeaders();
+      await removeCarrierAccess({
+        headers,
+        data: { user_id: userId, carrier_code: carrier.code },
+      } as any);
+      toast.success("Access revoked");
+      await refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const grantedIds = new Set(granted.map((g) => g.user_id));
+  const candidates = allUsers.filter((u) => !grantedIds.has(u.user_id));
+
+  return (
+    <DialogContent className="sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>Manage access — {carrier.name}</DialogTitle>
+        <DialogDescription>
+          Users listed here can view, create and edit shipments assigned to{" "}
+          <span className="font-mono">{carrier.code}</span>. They have no other access.
+        </DialogDescription>
+      </DialogHeader>
+
+      {loading ? (
+        <div className="py-8 text-center text-sm text-muted-foreground">Loading…</div>
+      ) : (
+        <div className="space-y-4">
+          <div>
+            <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+              Grant access
+            </Label>
+            <div className="flex gap-2 mt-1">
+              <select
+                className="flex-1 h-9 rounded-md border border-input bg-background px-2 text-sm"
+                value={selectedUser}
+                onChange={(e) => setSelectedUser(e.target.value)}
+                disabled={candidates.length === 0}
+              >
+                <option value="">
+                  {candidates.length === 0 ? "All users already have access" : "Select a user…"}
+                </option>
+                {candidates.map((u) => (
+                  <option key={u.user_id} value={u.user_id}>
+                    {u.full_name ? `${u.full_name} — ${u.email}` : u.email}
+                  </option>
+                ))}
+              </select>
+              <Button onClick={grant} disabled={!selectedUser || busy === selectedUser}>
+                <Plus className="h-4 w-4 mr-1" />
+                Add
+              </Button>
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+              Users with access ({granted.length})
+            </Label>
+            <div className="mt-2 border rounded-md divide-y">
+              {granted.length === 0 ? (
+                <div className="p-4 text-sm text-muted-foreground text-center">
+                  No users have explicit access yet.
+                </div>
+              ) : (
+                granted.map((u) => (
+                  <div key={u.user_id} className="flex items-center justify-between p-3 text-sm">
+                    <div>
+                      <div className="font-medium">{u.full_name || "—"}</div>
+                      <div className="text-xs text-muted-foreground">{u.email}</div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => revoke(u.user_id)}
+                      disabled={busy === u.user_id}
+                      title="Revoke access"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose}>Close</Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+}
