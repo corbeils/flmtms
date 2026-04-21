@@ -91,8 +91,8 @@ function Dashboard() {
         <KpiCard label="Exceptions" value={exceptions} icon={<AlertTriangle className="h-4 w-4" />} tone="destructive" />
       </div>
 
-      {latestNews && (
-        <Link to="/news/$slug" params={{ slug: latestNews.slug }} className="block group">
+      {latestNews && (() => {
+        const cardInner = (
           <Card className="p-0 overflow-hidden transition-shadow hover:shadow-md">
             <div className="grid md:grid-cols-[260px_1fr]">
               {latestNews.cover_image_url ? (
@@ -113,14 +113,21 @@ function Dashboard() {
                 </div>
                 <h2 className="text-xl font-semibold tracking-tight group-hover:text-primary transition-colors">{latestNews.title}</h2>
                 {latestNews.excerpt && <p className="text-sm text-muted-foreground line-clamp-2">{latestNews.excerpt}</p>}
-                <div className="text-xs text-primary font-medium inline-flex items-center pt-1">
-                  Read more <ArrowRight className="h-3 w-3 ml-1" />
-                </div>
+                {isAdmin && (
+                  <div className="text-xs text-primary font-medium inline-flex items-center pt-1">
+                    Read more <ArrowRight className="h-3 w-3 ml-1" />
+                  </div>
+                )}
               </div>
             </div>
           </Card>
-        </Link>
-      )}
+        );
+        return isAdmin ? (
+          <Link to="/news/$slug" params={{ slug: latestNews.slug }} className="block group">{cardInner}</Link>
+        ) : (
+          <div className="block group">{cardInner}</div>
+        );
+      })()}
 
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b">
