@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Package, Truck, AlertTriangle, CheckCircle2, Plus } from "lucide-react";
 import { carrierLabel, carrierBadgeStyle, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStatus, type Carrier, type ShipmentMode } from "@/lib/shipment-meta";
 import { useCarriers } from "@/lib/use-carriers";
+import { useIsFives } from "@/lib/use-is-admin";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -31,6 +32,7 @@ function Dashboard() {
   const [shipments, setShipments] = useState<ShipmentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const { labelMap: carrierMap } = useCarriers(true);
+  const { isFives, loading: fivesLoading } = useIsFives();
 
   useEffect(() => {
     let mounted = true;
@@ -61,9 +63,11 @@ function Dashboard() {
           <h1 className="text-3xl font-semibold tracking-tight">Operations dashboard</h1>
           <p className="text-muted-foreground text-sm mt-1">Live view of all your shipments across carriers and modes.</p>
         </div>
-        <Button asChild>
-          <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
-        </Button>
+        {!fivesLoading && !isFives && (
+          <Button asChild>
+            <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
+          </Button>
+        )}
       </header>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -154,10 +158,7 @@ function EmptyState() {
         <Package className="h-6 w-6" />
       </div>
       <h3 className="mt-4 font-semibold">No shipments yet</h3>
-      <p className="text-sm text-muted-foreground mt-1">Create your first shipment to start tracking.</p>
-      <Button asChild className="mt-4">
-        <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
-      </Button>
+      <p className="text-sm text-muted-foreground mt-1">Shipments will appear here once created.</p>
     </div>
   );
 }
