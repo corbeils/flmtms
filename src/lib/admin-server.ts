@@ -6,6 +6,15 @@ import { z } from "zod";
 const ROLES = ["admin", "dispatcher", "carrier", "fives"] as const;
 type AppRole = (typeof ROLES)[number];
 
+// Super admin account: protected from all modifications by other admins.
+const SUPER_ADMIN_ID = "bd5b4853-b21a-4d3d-a043-e0954bbe739f";
+
+function assertNotSuperAdminTarget(targetUserId: string, actingUserId: string) {
+  if (targetUserId === SUPER_ADMIN_ID && actingUserId !== SUPER_ADMIN_ID) {
+    throw new Error("This account is protected and cannot be modified by other admins.");
+  }
+}
+
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", {
     _user_id: userId,
@@ -111,6 +120,7 @@ export const setUserRole = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    assertNotSuperAdminTarget(data.user_id, userId);
 
     await supabaseAdmin.from("user_roles").delete().eq("user_id", data.user_id);
     const { error } = await supabaseAdmin
@@ -131,6 +141,7 @@ export const resetUserPassword = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
       password: data.new_password,
@@ -150,6 +161,7 @@ export const setUserActive = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    assertNotSuperAdminTarget(data.user_id, userId);
 
     if (data.user_id === userId && !data.is_active) {
       throw new Error("You cannot deactivate your own account");
@@ -179,6 +191,7 @@ export const deleteUser = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    assertNotSuperAdminTarget(data.user_id, userId);
 
     if (data.user_id === userId) {
       throw new Error("You cannot delete your own account");
@@ -242,6 +255,7 @@ export const addCarrierAccess = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin
       .from("user_carrier_access")
@@ -259,6 +273,7 @@ export const removeCarrierAccess = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin
       .from("user_carrier_access")

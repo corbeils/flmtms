@@ -189,6 +189,8 @@ function UserRow({
   const role = (user.roles[0] ?? "carrier") as Role;
   const isBanned = !!user.banned_until && new Date(user.banned_until) > new Date();
   const active = user.is_active && !isBanned;
+  const isSuperAdmin = user.user_id === "bd5b4853-b21a-4d3d-a043-e0954bbe739f";
+  const locked = isSelf || isSuperAdmin;
 
   async function changeRole(next: Role) {
     if (next === role) return;
@@ -219,11 +221,16 @@ function UserRow({
   return (
     <TableRow>
       <TableCell>
-        <div className="font-medium">{user.full_name || "—"}</div>
+        <div className="font-medium flex items-center gap-2">
+          {user.full_name || "—"}
+          {isSuperAdmin && (
+            <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">Super admin</Badge>
+          )}
+        </div>
         <div className="text-xs text-muted-foreground">{user.email}</div>
       </TableCell>
       <TableCell>
-        <Select value={role} onValueChange={(v) => changeRole(v as Role)} disabled={isSelf}>
+        <Select value={role} onValueChange={(v) => changeRole(v as Role)} disabled={locked}>
           <SelectTrigger className="w-36 h-8">
             <SelectValue />
           </SelectTrigger>
@@ -248,17 +255,23 @@ function UserRow({
       </TableCell>
       <TableCell className="text-right">
         <div className="inline-flex items-center gap-1">
-          <ResetPasswordDialog userId={user.user_id} email={user.email} />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleActive}
-            disabled={isSelf}
-            title={active ? "Deactivate" : "Reactivate"}
-          >
-            {active ? <ShieldAlert className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-          </Button>
-          <DeleteUserDialog userId={user.user_id} email={user.email} disabled={isSelf} onDone={onChange} />
+          {isSuperAdmin && !isSelf ? (
+            <span className="text-xs text-muted-foreground italic px-2">Protected account</span>
+          ) : (
+            <>
+              <ResetPasswordDialog userId={user.user_id} email={user.email} />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleActive}
+                disabled={locked}
+                title={active ? "Deactivate" : "Reactivate"}
+              >
+                {active ? <ShieldAlert className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+              </Button>
+              <DeleteUserDialog userId={user.user_id} email={user.email} disabled={locked} onDone={onChange} />
+            </>
+          )}
         </div>
       </TableCell>
     </TableRow>
