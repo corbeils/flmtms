@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -26,9 +26,17 @@ interface NewsRow {
 function NewsList() {
   const [posts, setPosts] = useState<NewsRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const { isAdmin } = useIsAdmin();
+  const { isAdmin, loading: roleLoading } = useIsAdmin();
+  const navigate = useNavigate();
 
   useEffect(() => {
+    if (!roleLoading && !isAdmin) {
+      navigate({ to: "/" });
+    }
+  }, [isAdmin, roleLoading, navigate]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
     let mounted = true;
     (async () => {
       const { data } = await supabase
@@ -42,7 +50,11 @@ function NewsList() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [isAdmin]);
+
+  if (roleLoading || !isAdmin) {
+    return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
+  }
 
   return (
     <div className="px-6 md:px-10 py-8 space-y-8 max-w-[1200px] mx-auto">
