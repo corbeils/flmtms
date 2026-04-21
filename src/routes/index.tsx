@@ -75,7 +75,7 @@ function Dashboard() {
 
       <Card className="p-6 md:p-8 bg-primary-soft/40 border-primary/10">
         <h2 className="text-xl font-semibold tracking-tight">Welcome to FIVES LINÉ TMS</h2>
-        <div className="mt-3 space-y-3 text-sm text-muted-foreground leading-relaxed max-w-3xl">
+        <div className="mt-3 space-y-3 text-sm text-muted-foreground leading-relaxed">
           <p>
             We are pleased to introduce our new Transport Management System, designed to streamline our logistics operations and enhance supply chain visibility. This platform serves as your central hub for real-time tracking of all our active shipment.
           </p>
