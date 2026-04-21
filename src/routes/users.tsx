@@ -237,7 +237,7 @@ function UserRow({
           <SelectContent>
             <SelectItem value="admin">Admin</SelectItem>
             <SelectItem value="carrier">Carrier</SelectItem>
-            <SelectItem value="fives">Fives (read-only)</SelectItem>
+            <SelectItem value="fives">Fives Liné</SelectItem>
           </SelectContent>
         </Select>
       </TableCell>
@@ -365,7 +365,7 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
               <SelectContent>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="carrier">Carrier</SelectItem>
-                <SelectItem value="fives">Fives (read-only)</SelectItem>
+                <SelectItem value="fives">Fives Liné</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
