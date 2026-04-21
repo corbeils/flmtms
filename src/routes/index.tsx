@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Package, Truck, AlertTriangle, CheckCircle2, Plus } from "lucide-react";
+import { ArrowRight, Package, Truck, AlertTriangle, CheckCircle2, Plus, Newspaper } from "lucide-react";
 import { carrierLabel, carrierBadgeStyle, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStatus, type Carrier, type ShipmentMode } from "@/lib/shipment-meta";
 import { useCarriers } from "@/lib/use-carriers";
 
@@ -27,21 +27,42 @@ interface ShipmentRow {
   created_at: string;
 }
 
+interface LatestNews {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  published_at: string | null;
+  created_at: string;
+}
+
 function Dashboard() {
   const [shipments, setShipments] = useState<ShipmentRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [latestNews, setLatestNews] = useState<LatestNews | null>(null);
   const { labelMap: carrierMap } = useCarriers(true);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const { data } = await supabase
-        .from("shipments")
-        .select("id, reference, customer_name, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, created_at")
-        .order("created_at", { ascending: false })
-        .limit(100);
+      const [shipRes, newsRes] = await Promise.all([
+        supabase
+          .from("shipments")
+          .select("id, reference, customer_name, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, created_at")
+          .order("created_at", { ascending: false })
+          .limit(100),
+        supabase
+          .from("news_posts")
+          .select("id, title, slug, excerpt, cover_image_url, published_at, created_at")
+          .eq("published", true)
+          .order("published_at", { ascending: false, nullsFirst: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
       if (mounted) {
-        setShipments(data ?? []);
+        setShipments(shipRes.data ?? []);
+        setLatestNews((newsRes.data as LatestNews | null) ?? null);
         setLoading(false);
       }
     })();
@@ -72,6 +93,37 @@ function Dashboard() {
         <KpiCard label="Delivered" value={delivered} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
         <KpiCard label="Exceptions" value={exceptions} icon={<AlertTriangle className="h-4 w-4" />} tone="destructive" />
       </div>
+
+      {latestNews && (
+        <Link to="/news/$slug" params={{ slug: latestNews.slug }} className="block group">
+          <Card className="p-0 overflow-hidden transition-shadow hover:shadow-md">
+            <div className="grid md:grid-cols-[260px_1fr]">
+              {latestNews.cover_image_url ? (
+                <div className="aspect-[16/9] md:aspect-auto bg-muted overflow-hidden">
+                  <img src={latestNews.cover_image_url} alt={latestNews.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                </div>
+              ) : (
+                <div className="hidden md:flex items-center justify-center bg-primary-soft text-primary">
+                  <Newspaper className="h-10 w-10" />
+                </div>
+              )}
+              <div className="p-5 md:p-6 flex flex-col justify-center gap-2">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
+                  <Newspaper className="h-3 w-3" />
+                  <span>Latest news</span>
+                  <span>·</span>
+                  <span>{new Date(latestNews.published_at ?? latestNews.created_at).toLocaleDateString()}</span>
+                </div>
+                <h2 className="text-xl font-semibold tracking-tight group-hover:text-primary transition-colors">{latestNews.title}</h2>
+                {latestNews.excerpt && <p className="text-sm text-muted-foreground line-clamp-2">{latestNews.excerpt}</p>}
+                <div className="text-xs text-primary font-medium inline-flex items-center pt-1">
+                  Read more <ArrowRight className="h-3 w-3 ml-1" />
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Link>
+      )}
 
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b">

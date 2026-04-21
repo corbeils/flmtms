@@ -14,8 +14,11 @@ import { Route as CarriersRouteImport } from './routes/carriers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShipmentsIndexRouteImport } from './routes/shipments.index'
+import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as ShipmentsNewRouteImport } from './routes/shipments.new'
 import { Route as ShipmentsShipmentIdRouteImport } from './routes/shipments.$shipmentId'
+import { Route as NewsNewRouteImport } from './routes/news.new'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as HooksRefreshTrackingRouteImport } from './routes/hooks/refresh-tracking'
 import { Route as EditShipmentShipmentIdRouteImport } from './routes/edit-shipment.$shipmentId'
 
@@ -44,6 +47,11 @@ const ShipmentsIndexRoute = ShipmentsIndexRouteImport.update({
   path: '/shipments/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsIndexRoute = NewsIndexRouteImport.update({
+  id: '/news/',
+  path: '/news/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShipmentsNewRoute = ShipmentsNewRouteImport.update({
   id: '/shipments/new',
   path: '/shipments/new',
@@ -52,6 +60,16 @@ const ShipmentsNewRoute = ShipmentsNewRouteImport.update({
 const ShipmentsShipmentIdRoute = ShipmentsShipmentIdRouteImport.update({
   id: '/shipments/$shipmentId',
   path: '/shipments/$shipmentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsNewRoute = NewsNewRouteImport.update({
+  id: '/news/new',
+  path: '/news/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/news/$slug',
+  path: '/news/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HooksRefreshTrackingRoute = HooksRefreshTrackingRouteImport.update({
@@ -72,8 +90,11 @@ export interface FileRoutesByFullPath {
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/news/new': typeof NewsNewRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
+  '/news/': typeof NewsIndexRoute
   '/shipments/': typeof ShipmentsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -83,8 +104,11 @@ export interface FileRoutesByTo {
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/news/new': typeof NewsNewRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
+  '/news': typeof NewsIndexRoute
   '/shipments': typeof ShipmentsIndexRoute
 }
 export interface FileRoutesById {
@@ -95,8 +119,11 @@ export interface FileRoutesById {
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
   '/hooks/refresh-tracking': typeof HooksRefreshTrackingRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/news/new': typeof NewsNewRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
+  '/news/': typeof NewsIndexRoute
   '/shipments/': typeof ShipmentsIndexRoute
 }
 export interface FileRouteTypes {
@@ -108,8 +135,11 @@ export interface FileRouteTypes {
     | '/users'
     | '/edit-shipment/$shipmentId'
     | '/hooks/refresh-tracking'
+    | '/news/$slug'
+    | '/news/new'
     | '/shipments/$shipmentId'
     | '/shipments/new'
+    | '/news/'
     | '/shipments/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,8 +149,11 @@ export interface FileRouteTypes {
     | '/users'
     | '/edit-shipment/$shipmentId'
     | '/hooks/refresh-tracking'
+    | '/news/$slug'
+    | '/news/new'
     | '/shipments/$shipmentId'
     | '/shipments/new'
+    | '/news'
     | '/shipments'
   id:
     | '__root__'
@@ -130,8 +163,11 @@ export interface FileRouteTypes {
     | '/users'
     | '/edit-shipment/$shipmentId'
     | '/hooks/refresh-tracking'
+    | '/news/$slug'
+    | '/news/new'
     | '/shipments/$shipmentId'
     | '/shipments/new'
+    | '/news/'
     | '/shipments/'
   fileRoutesById: FileRoutesById
 }
@@ -142,8 +178,11 @@ export interface RootRouteChildren {
   UsersRoute: typeof UsersRoute
   EditShipmentShipmentIdRoute: typeof EditShipmentShipmentIdRoute
   HooksRefreshTrackingRoute: typeof HooksRefreshTrackingRoute
+  NewsSlugRoute: typeof NewsSlugRoute
+  NewsNewRoute: typeof NewsNewRoute
   ShipmentsShipmentIdRoute: typeof ShipmentsShipmentIdRoute
   ShipmentsNewRoute: typeof ShipmentsNewRoute
+  NewsIndexRoute: typeof NewsIndexRoute
   ShipmentsIndexRoute: typeof ShipmentsIndexRoute
 }
 
@@ -184,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShipmentsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/news/': {
+      id: '/news/'
+      path: '/news'
+      fullPath: '/news/'
+      preLoaderRoute: typeof NewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shipments/new': {
       id: '/shipments/new'
       path: '/shipments/new'
@@ -196,6 +242,20 @@ declare module '@tanstack/react-router' {
       path: '/shipments/$shipmentId'
       fullPath: '/shipments/$shipmentId'
       preLoaderRoute: typeof ShipmentsShipmentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/new': {
+      id: '/news/new'
+      path: '/news/new'
+      fullPath: '/news/new'
+      preLoaderRoute: typeof NewsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/news/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hooks/refresh-tracking': {
@@ -222,8 +282,11 @@ const rootRouteChildren: RootRouteChildren = {
   UsersRoute: UsersRoute,
   EditShipmentShipmentIdRoute: EditShipmentShipmentIdRoute,
   HooksRefreshTrackingRoute: HooksRefreshTrackingRoute,
+  NewsSlugRoute: NewsSlugRoute,
+  NewsNewRoute: NewsNewRoute,
   ShipmentsShipmentIdRoute: ShipmentsShipmentIdRoute,
   ShipmentsNewRoute: ShipmentsNewRoute,
+  NewsIndexRoute: NewsIndexRoute,
   ShipmentsIndexRoute: ShipmentsIndexRoute,
 }
 export const routeTree = rootRouteImport
