@@ -15,9 +15,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Archive, ArchiveRestore, Trash2, Lock, Pencil } from "lucide-react";
+import { Plus, Archive, ArchiveRestore, Trash2, Lock, Pencil, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { MODE_LABEL, MODE_OPTIONS, type ShipmentMode } from "@/lib/shipment-meta";
+import { listUsers, listCarrierUsers, addCarrierAccess, removeCarrierAccess } from "@/lib/admin-server";
 
 export const Route = createFileRoute("/carriers")({
   component: CarriersPage,
@@ -180,6 +181,7 @@ function CarriersPage() {
                     )}
                   </div>
                   <div className="md:col-span-2 flex md:justify-end gap-2">
+                    <ManageCarrierUsersButton carrier={c} />
                     <Dialog open={editing?.id === c.id} onOpenChange={(o) => setEditing(o ? c : null)}>
                       <DialogTrigger asChild>
                         <Button size="sm" variant="outline"><Pencil className="h-3.5 w-3.5" /></Button>
