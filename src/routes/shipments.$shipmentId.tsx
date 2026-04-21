@@ -365,7 +365,7 @@ function ShipmentDetail() {
         </div>
 
         <div className="space-y-6">
-          {!apiTracked && (
+          {!apiTracked && canEdit && (
             <Card className="p-6">
               <h2 className="font-semibold tracking-tight mb-4">Add status update</h2>
               <form onSubmit={addEvent} className="space-y-3">
