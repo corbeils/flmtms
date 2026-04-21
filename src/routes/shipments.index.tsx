@@ -10,7 +10,7 @@ import { Plus, Search, RefreshCw } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { syncAllUpsTracking } from "@/lib/ups.functions";
 import { toast } from "sonner";
-import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
+import { useIsAdmin, useIsFives, useUserRoles } from "@/lib/use-is-admin";
 import {
   carrierLabel, carrierBadgeStyle, MODE_LABEL, STATUS_LABEL, STATUS_TONE,
   MODE_OPTIONS, STATUS_OPTIONS,
@@ -56,6 +56,7 @@ function ShipmentsList() {
   const [refreshing, setRefreshing] = useState(false);
   const refreshAll = useServerFn(syncAllUpsTracking);
   const { isAdmin } = useIsAdmin();
+  const { isFives } = useIsFives();
   const { roles } = useUserRoles();
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers();
   const isDispatcher = roles.includes("dispatcher");
@@ -138,9 +139,11 @@ function ShipmentsList() {
               {refreshing ? "Syncing…" : "Sync all"}
             </Button>
           )}
-          <Button asChild>
-            <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
-          </Button>
+          {!isFives && (
+            <Button asChild>
+              <Link to="/shipments/new"><Plus className="h-4 w-4 mr-2" />New shipment</Link>
+            </Button>
+          )}
         </div>
       </header>
 
