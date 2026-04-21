@@ -77,9 +77,10 @@ function EditShipment() {
   const navigate = useNavigate();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
   const { roles } = useUserRoles();
+  const { carriers: accessibleCarriers } = useCarrierAccess();
   const { user } = useAuth();
   const isDispatcher = roles.includes("dispatcher");
-  const isBti = roles.includes("bti");
+  const isBti = accessibleCarriers.includes("transport_bti");
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers(true);
   const [form, setForm] = useState<FormState>(empty);
   const [loading, setLoading] = useState(true);

@@ -99,14 +99,15 @@ function ShipmentDetail() {
   const syncFn = useServerFn(syncShipmentTracking);
   const { isAdmin } = useIsAdmin();
   const { roles } = useUserRoles();
+  const { carriers: accessibleCarriers } = useCarrierAccess();
   const { labelMap: carrierMap, trackingUrlMap } = useCarriers(true);
   const isDispatcher = roles.includes("dispatcher");
-  const isBti = roles.includes("bti");
+  const isCarrierUser = !!shipment && accessibleCarriers.includes(shipment.carrier);
   const canEdit =
     !!shipment &&
     (isAdmin ||
       isDispatcher ||
-      (isBti && shipment.carrier === "transport_bti") ||
+      isCarrierUser ||
       shipment.created_by === user?.id);
 
   async function load() {
