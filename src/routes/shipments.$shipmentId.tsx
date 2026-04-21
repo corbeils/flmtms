@@ -104,13 +104,17 @@ function ShipmentDetail() {
   const { carriers: accessibleCarriers } = useCarrierAccess();
   const { labelMap: carrierMap, trackingUrlMap } = useCarriers(true);
   const isDispatcher = roles.includes("dispatcher");
+  const isFives = roles.includes("fives");
   const isCarrierUser = !!shipment && accessibleCarriers.includes(shipment.carrier);
   const canEdit =
     !!shipment &&
+    !isFives &&
     (isAdmin ||
       isDispatcher ||
       isCarrierUser ||
       shipment.created_by === user?.id);
+  const canDelete = !!shipment && (isAdmin || isDispatcher || isCarrierUser);
+  const canChangeStatus = canEdit;
 
   async function load() {
     const [{ data: s }, { data: e }] = await Promise.all([
