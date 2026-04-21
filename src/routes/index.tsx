@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Package, Truck, AlertTriangle, CheckCircle2, Plus, Newspaper } from "lucide-react";
 import { carrierLabel, carrierBadgeStyle, MODE_LABEL, STATUS_LABEL, STATUS_TONE, type ShipmentStatus, type Carrier, type ShipmentMode } from "@/lib/shipment-meta";
 import { useCarriers } from "@/lib/use-carriers";
+import { useIsAdmin } from "@/lib/use-is-admin";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -42,6 +43,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [latestNews, setLatestNews] = useState<LatestNews | null>(null);
   const { labelMap: carrierMap } = useCarriers(true);
+  const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
     let mounted = true;
@@ -52,17 +54,12 @@ function Dashboard() {
           .select("id, reference, customer_name, carrier, mode, status, origin_city, destination_city, ship_date, estimated_delivery, created_at")
           .order("created_at", { ascending: false })
           .limit(100),
-        supabase
-          .from("news_posts")
-          .select("id, title, slug, excerpt, cover_image_url, published_at, created_at")
-          .eq("published", true)
-          .order("published_at", { ascending: false, nullsFirst: false })
-          .limit(1)
-          .maybeSingle(),
+        supabase.rpc("get_latest_news"),
       ]);
       if (mounted) {
         setShipments(shipRes.data ?? []);
-        setLatestNews((newsRes.data as LatestNews | null) ?? null);
+        const newsRow = Array.isArray(newsRes.data) && newsRes.data.length > 0 ? (newsRes.data[0] as LatestNews) : null;
+        setLatestNews(newsRow);
         setLoading(false);
       }
     })();
