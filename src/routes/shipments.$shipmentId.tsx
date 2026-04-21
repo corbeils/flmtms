@@ -96,6 +96,8 @@ function ShipmentDetail() {
   const [eventStatus, setEventStatus] = useState<ShipmentStatus>("in_transit");
   const [savingEvent, setSavingEvent] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [notesDraft, setNotesDraft] = useState("");
+  const [savingNotes, setSavingNotes] = useState(false);
   const syncFn = useServerFn(syncShipmentTracking);
   const { isAdmin } = useIsAdmin();
   const { roles } = useUserRoles();
@@ -117,6 +119,7 @@ function ShipmentDetail() {
     ]);
     setShipment(s as Shipment | null);
     setEvents((e ?? []) as Event[]);
+    setNotesDraft((s as Shipment | null)?.notes ?? "");
     setLoading(false);
   }
 
@@ -192,6 +195,22 @@ function ShipmentDetail() {
     } finally {
       setSyncing(false);
     }
+  }
+
+  async function saveNotes() {
+    if (!shipment) return;
+    setSavingNotes(true);
+    const { error } = await supabase
+      .from("shipments")
+      .update({ notes: notesDraft || null })
+      .eq("id", shipment.id);
+    setSavingNotes(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Notes saved");
+    setShipment({ ...shipment, notes: notesDraft || null });
   }
 
   if (loading) return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
@@ -310,12 +329,28 @@ function ShipmentDetail() {
             )}
           </Card>
 
-          {shipment.notes && (
-            <Card className="p-6">
-              <h2 className="font-semibold tracking-tight mb-2">Notes</h2>
+          <Card className="p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-semibold tracking-tight">Notes</h2>
+              {canEdit && notesDraft !== (shipment.notes ?? "") && (
+                <Button size="sm" onClick={saveNotes} disabled={savingNotes}>
+                  {savingNotes ? "Saving…" : "Save"}
+                </Button>
+              )}
+            </div>
+            {canEdit ? (
+              <Textarea
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                placeholder="Write any internal notes about this shipment…"
+                className="min-h-[120px] resize-y"
+              />
+            ) : shipment.notes ? (
               <p className="text-sm whitespace-pre-wrap">{shipment.notes}</p>
-            </Card>
-          )}
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No notes.</p>
+            )}
+          </Card>
         </div>
 
         <div className="space-y-6">
