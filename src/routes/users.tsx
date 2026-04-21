@@ -186,7 +186,7 @@ function UserRow({
   isSelf: boolean;
   onChange: () => void;
 }) {
-  const role = (user.roles[0] ?? "viewer") as Role;
+  const role = (user.roles[0] ?? "carrier") as Role;
   const isBanned = !!user.banned_until && new Date(user.banned_until) > new Date();
   const active = user.is_active && !isBanned;
 
