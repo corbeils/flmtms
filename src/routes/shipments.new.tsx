@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { useIsBti } from "@/lib/use-is-admin";
+import { useIsCarrierOnly } from "@/lib/use-is-admin";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,13 +73,20 @@ const initial: FormState = {
 
 function NewShipment() {
   const { user } = useAuth();
-  const { isBtiOnly } = useIsBti();
+  const { isCarrierOnly, carriers: accessibleCarriers } = useIsCarrierOnly();
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers();
   const navigate = useNavigate();
-  const [form, setForm] = useState<FormState>(() =>
-    isBtiOnly ? { ...initial, carrier: "transport_bti" } : initial,
-  );
+  const [form, setForm] = useState<FormState>(initial);
   const [saving, setSaving] = useState(false);
+
+  // Auto-set carrier for carrier-only users (use their first accessible carrier)
+  useEffect(() => {
+    if (isCarrierOnly && accessibleCarriers.length > 0) {
+      setForm((f) =>
+        accessibleCarriers.includes(f.carrier) ? f : { ...f, carrier: accessibleCarriers[0] as Carrier },
+      );
+    }
+  }, [isCarrierOnly, accessibleCarriers]);
 
   function set<K extends keyof FormState>(k: K, v: FormState[K]) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -178,12 +185,12 @@ function NewShipment() {
             <Select
               value={form.carrier}
               onValueChange={(v) => set("carrier", v as Carrier)}
-              disabled={isBtiOnly}
+              disabled={isCarrierOnly}
             >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {(isBtiOnly
-                  ? carrierOptions.filter(([v]) => v === "transport_bti")
+                {(isCarrierOnly
+                  ? carrierOptions.filter(([v]) => accessibleCarriers.includes(v))
                   : carrierOptions
                 ).map(([v]) => <SelectItem key={v} value={v}>{carrierMap[v] ?? v}</SelectItem>)}
               </SelectContent>
