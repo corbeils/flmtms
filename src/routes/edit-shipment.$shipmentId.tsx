@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles, useCarrierAccess } from "@/lib/use-is-admin";
 import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
