@@ -88,7 +88,7 @@ function RootComponent() {
 function AppShell() {
   const { user, loading, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
-  const { isFives } = useIsFives();
+  const { isFives, loading: fivesLoading } = useIsFives();
   const location = useLocation();
   const router = useRouter();
   const isPublic = PUBLIC_ROUTES.some((r) => location.pathname.startsWith(r));
@@ -128,7 +128,7 @@ function AppShell() {
         <nav className="flex-1 px-3 py-4 space-y-1">
           <SidebarLink to="/" icon={<LayoutDashboard className="h-4 w-4" />} label="Dashboard" />
           <SidebarLink to="/shipments" icon={<Package className="h-4 w-4" />} label="Shipments" />
-          {!isFives && (
+          {!fivesLoading && !isFives && (
             <SidebarLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New shipment" />
           )}
           {isAdmin && (
@@ -164,10 +164,10 @@ function AppShell() {
       </div>
 
       <main className="flex-1 md:pl-0 pt-14 md:pt-0">
-        <div className={`md:hidden fixed bottom-0 inset-x-0 z-40 grid ${isFives ? "grid-cols-2" : "grid-cols-3"} bg-sidebar text-sidebar-foreground border-t border-sidebar-border`}>
+        <div className={`md:hidden fixed bottom-0 inset-x-0 z-40 grid ${!fivesLoading && isFives ? "grid-cols-2" : "grid-cols-3"} bg-sidebar text-sidebar-foreground border-t border-sidebar-border`}>
           <BottomLink to="/" icon={<LayoutDashboard className="h-4 w-4" />} label="Home" />
           <BottomLink to="/shipments" icon={<Package className="h-4 w-4" />} label="Shipments" />
-          {!isFives && <BottomLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New" />}
+          {!fivesLoading && !isFives && <BottomLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New" />}
         </div>
         <div className="pb-16 md:pb-0">
           <Outlet />
