@@ -373,6 +373,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_latest_news: {
+        Args: never
+        Returns: {
+          cover_image_url: string
+          created_at: string
+          excerpt: string
+          id: string
+          published_at: string
+          slug: string
+          title: string
+        }[]
+      }
       has_carrier_access: {
         Args: { _carrier_code: string; _user_id: string }
         Returns: boolean
