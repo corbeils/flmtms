@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { z } from "zod";
 
-const ROLES = ["admin", "dispatcher", "viewer", "bti"] as const;
+const ROLES = ["admin", "dispatcher", "viewer"] as const;
 type AppRole = (typeof ROLES)[number];
 
 async function assertAdmin(supabase: any, userId: string) {
