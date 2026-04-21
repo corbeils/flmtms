@@ -31,14 +31,10 @@ interface PostFull {
 function NewsDetail() {
   const { slug } = Route.useParams();
   const navigate = useNavigate();
-  const { isAdmin, loading: roleLoading } = useIsAdmin();
+  const { isAdmin } = useIsAdmin();
   const [post, setPost] = useState<PostFull | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
-
-  useEffect(() => {
-    if (!roleLoading && !isAdmin) navigate({ to: "/" });
-  }, [isAdmin, roleLoading, navigate]);
 
   const load = async () => {
     setLoading(true);
@@ -51,7 +47,7 @@ function NewsDetail() {
     setLoading(false);
   };
 
-  useEffect(() => { if (isAdmin) load(); }, [slug, isAdmin]);
+  useEffect(() => { load(); }, [slug]);
 
   const onDelete = async () => {
     if (!post) return;
@@ -61,7 +57,7 @@ function NewsDetail() {
     navigate({ to: "/news" });
   };
 
-  if (roleLoading || !isAdmin || loading) {
+  if (loading) {
     return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   }
   if (!post) {
