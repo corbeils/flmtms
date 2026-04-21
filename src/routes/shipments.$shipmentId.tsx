@@ -104,13 +104,17 @@ function ShipmentDetail() {
   const { carriers: accessibleCarriers } = useCarrierAccess();
   const { labelMap: carrierMap, trackingUrlMap } = useCarriers(true);
   const isDispatcher = roles.includes("dispatcher");
+  const isFives = roles.includes("fives");
   const isCarrierUser = !!shipment && accessibleCarriers.includes(shipment.carrier);
   const canEdit =
     !!shipment &&
+    !isFives &&
     (isAdmin ||
       isDispatcher ||
       isCarrierUser ||
       shipment.created_by === user?.id);
+  const canDelete = !!shipment && (isAdmin || isDispatcher || isCarrierUser);
+  const canChangeStatus = canEdit;
 
   async function load() {
     const [{ data: s }, { data: e }] = await Promise.all([
@@ -255,7 +259,7 @@ function ShipmentDetail() {
               {syncing ? "Syncing…" : "Sync now"}
             </Button>
           )}
-          <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked}>
+          <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked || !canChangeStatus}>
             <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               {STATUS_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
@@ -268,9 +272,11 @@ function ShipmentDetail() {
               </Link>
             </Button>
           )}
-          <Button variant="ghost" size="icon" onClick={remove} className="text-destructive hover:text-destructive">
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canDelete && (
+            <Button variant="ghost" size="icon" onClick={remove} className="text-destructive hover:text-destructive">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -359,7 +365,7 @@ function ShipmentDetail() {
         </div>
 
         <div className="space-y-6">
-          {!apiTracked && (
+          {!apiTracked && canEdit && (
             <Card className="p-6">
               <h2 className="font-semibold tracking-tight mb-4">Add status update</h2>
               <form onSubmit={addEvent} className="space-y-3">
