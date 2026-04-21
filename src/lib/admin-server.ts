@@ -188,3 +188,83 @@ export const deleteUser = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// ---------------------------------------------------------------------------
+// Carrier access management
+// ---------------------------------------------------------------------------
+
+const carrierAccessListSchema = z.object({ carrier_code: z.string().min(1).max(64) });
+
+export const listCarrierUsers = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => carrierAccessListSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: access, error } = await supabaseAdmin
+      .from("user_carrier_access")
+      .select("user_id, created_at")
+      .eq("carrier_code", data.carrier_code);
+    if (error) throw new Error(error.message);
+
+    const userIds = (access ?? []).map((a) => a.user_id);
+    if (userIds.length === 0) return { users: [] };
+
+    const { data: profiles, error: pErr } = await supabaseAdmin
+      .from("profiles")
+      .select("user_id, full_name, email")
+      .in("user_id", userIds);
+    if (pErr) throw new Error(pErr.message);
+
+    const profileByUser = new Map((profiles ?? []).map((p) => [p.user_id, p]));
+    return {
+      users: (access ?? []).map((a) => {
+        const p = profileByUser.get(a.user_id);
+        return {
+          user_id: a.user_id,
+          email: p?.email ?? "",
+          full_name: p?.full_name ?? "",
+          granted_at: a.created_at,
+        };
+      }),
+    };
+  });
+
+const carrierAccessMutationSchema = z.object({
+  user_id: z.string().uuid(),
+  carrier_code: z.string().min(1).max(64),
+});
+
+export const addCarrierAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => carrierAccessMutationSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { error } = await supabaseAdmin
+      .from("user_carrier_access")
+      .upsert(
+        { user_id: data.user_id, carrier_code: data.carrier_code, created_by: userId },
+        { onConflict: "user_id,carrier_code" },
+      );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const removeCarrierAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => carrierAccessMutationSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { error } = await supabaseAdmin
+      .from("user_carrier_access")
+      .delete()
+      .eq("user_id", data.user_id)
+      .eq("carrier_code", data.carrier_code);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
