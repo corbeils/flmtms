@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 
-export type AppRole = "admin" | "dispatcher" | "viewer" | "fives";
+export type AppRole = "admin" | "dispatcher" | "carrier" | "fives";
 
 export function useUserRoles() {
   const { user, loading: authLoading } = useAuth();
