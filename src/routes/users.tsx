@@ -66,7 +66,7 @@ export const Route = createFileRoute("/users")({
   head: () => ({ meta: [{ title: "Users — FIVES LINÉ TMS" }] }),
 });
 
-type Role = "admin" | "dispatcher" | "viewer" | "fives";
+type Role = "admin" | "dispatcher" | "carrier" | "fives";
 
 interface ManagedUser {
   user_id: string;
@@ -186,7 +186,7 @@ function UserRow({
   isSelf: boolean;
   onChange: () => void;
 }) {
-  const role = (user.roles[0] ?? "viewer") as Role;
+  const role = (user.roles[0] ?? "carrier") as Role;
   const isBanned = !!user.banned_until && new Date(user.banned_until) > new Date();
   const active = user.is_active && !isBanned;
 
@@ -230,7 +230,7 @@ function UserRow({
           <SelectContent>
             <SelectItem value="admin">Admin</SelectItem>
             <SelectItem value="dispatcher">Dispatcher</SelectItem>
-            <SelectItem value="viewer">Viewer</SelectItem>
+            <SelectItem value="carrier">Carrier</SelectItem>
             <SelectItem value="fives">Fives (read-only)</SelectItem>
           </SelectContent>
         </Select>
@@ -270,7 +270,7 @@ const createFormSchema = z.object({
   email: z.string().email("Invalid email").max(255),
   password: z.string().min(8, "Min 8 characters").max(72),
   full_name: z.string().trim().max(100),
-  role: z.enum(["admin", "dispatcher", "viewer", "fives"]),
+  role: z.enum(["admin", "dispatcher", "carrier", "fives"]),
 });
 
 function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
@@ -353,7 +353,7 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
               <SelectContent>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="dispatcher">Dispatcher</SelectItem>
-                <SelectItem value="viewer">Viewer</SelectItem>
+                <SelectItem value="carrier">Carrier</SelectItem>
                 <SelectItem value="fives">Fives (read-only)</SelectItem>
               </SelectContent>
             </Select>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 
-export type AppRole = "admin" | "dispatcher" | "viewer" | "fives";
+export type AppRole = "admin" | "dispatcher" | "carrier" | "fives";
 
 export function useUserRoles() {
   const { user, loading: authLoading } = useAuth();
@@ -121,7 +121,7 @@ export function useCarrierAccess() {
 
 /**
  * "Carrier-only" user = has at least one carrier access AND no broader role
- * (admin / dispatcher / viewer). Mirrors the SQL `is_carrier_only_user()` helper.
+ * (admin / dispatcher / carrier / fives). Mirrors the SQL `is_carrier_only_user()` helper.
  */
 export function useIsCarrierOnly() {
   const { roles, loading: rolesLoading } = useUserRoles();
@@ -129,7 +129,7 @@ export function useIsCarrierOnly() {
 
   const loading = rolesLoading || carriersLoading;
   const hasBroaderRole =
-    roles.includes("admin") || roles.includes("dispatcher") || roles.includes("viewer");
+    roles.includes("admin") || roles.includes("dispatcher") || roles.includes("carrier") || roles.includes("fives");
   const isCarrierOnly = carriers.length > 0 && !hasBroaderRole;
 
   return { isCarrierOnly, carriers, loading };
