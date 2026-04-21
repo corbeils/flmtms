@@ -259,7 +259,7 @@ function ShipmentDetail() {
               {syncing ? "Syncing…" : "Sync now"}
             </Button>
           )}
-          <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked}>
+          <Select value={shipment.status} onValueChange={(v) => changeStatus(v as ShipmentStatus)} disabled={updatingStatus || apiTracked || !canChangeStatus}>
             <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               {STATUS_OPTIONS.map(([v]) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
@@ -272,9 +272,11 @@ function ShipmentDetail() {
               </Link>
             </Button>
           )}
-          <Button variant="ghost" size="icon" onClick={remove} className="text-destructive hover:text-destructive">
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canDelete && (
+            <Button variant="ghost" size="icon" onClick={remove} className="text-destructive hover:text-destructive">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
 
