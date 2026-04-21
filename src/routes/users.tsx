@@ -270,7 +270,7 @@ const createFormSchema = z.object({
   email: z.string().email("Invalid email").max(255),
   password: z.string().min(8, "Min 8 characters").max(72),
   full_name: z.string().trim().max(100),
-  role: z.enum(["admin", "dispatcher", "viewer", "fives"]),
+  role: z.enum(["admin", "dispatcher", "carrier", "fives"]),
 });
 
 function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
