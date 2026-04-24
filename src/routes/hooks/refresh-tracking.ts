@@ -6,10 +6,12 @@ export const Route = createFileRoute("/hooks/refresh-tracking")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Authenticate: requires Bearer token matching the project anon key
+        // Authenticate: requires Bearer token matching a dedicated server-only
+        // secret. Never use the Supabase anon/publishable key here — it is
+        // bundled into the client JS and is therefore public.
         const authHeader = request.headers.get("authorization");
         const token = authHeader?.replace("Bearer ", "");
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY;
+        const expected = process.env.TRACKING_WEBHOOK_SECRET;
         if (!token || !expected || token !== expected) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
