@@ -2,7 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { syncUpsShipment, syncAllActiveUpsShipments } from "@/lib/ups-sync.server";
 import { syncFedexShipment, syncAllActiveFedexShipments } from "@/lib/fedex-sync.server";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase.rpc("has_role", {
+    _user_id: userId,
+    _role: "admin",
+  });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Forbidden: admin role required");
+}
 
 export const syncShipmentTracking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -12,14 +20,17 @@ export const syncShipmentTracking = createServerFn({ method: "POST" })
     }
     return { shipmentId: input.shipmentId };
   })
-  .handler(async ({ data }) => {
-    const { data: shipment, error } = await supabaseAdmin
+  .handler(async ({ data, context }) => {
+    // Use user-scoped client so RLS enforces carrier access / role visibility.
+    // If the user cannot see this shipment, the query returns no row and we 403.
+    const { supabase } = context;
+    const { data: shipment, error } = await supabase
       .from("shipments")
       .select("id, reference, tracking_number, carrier")
       .eq("id", data.shipmentId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    if (!shipment) throw new Error("Shipment not found");
+    if (!shipment) throw new Error("Forbidden or shipment not found");
     const s = shipment as { id: string; reference: string; tracking_number: string | null; carrier: string };
     if (s.carrier === "ups") return await syncUpsShipment(s);
     if (s.carrier === "fedex") return await syncFedexShipment(s);
@@ -28,7 +39,10 @@ export const syncShipmentTracking = createServerFn({ method: "POST" })
 
 export const syncAllUpsTracking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    // Mass sync is admin-only — UI hides the button but the server function
+    // must enforce this independently to prevent direct RPC abuse.
+    await assertAdmin(context.supabase, context.userId);
     const [ups, fedex] = await Promise.all([
       syncAllActiveUpsShipments(),
       syncAllActiveFedexShipments(),
