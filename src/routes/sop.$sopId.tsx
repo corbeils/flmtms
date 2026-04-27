@@ -134,7 +134,7 @@ function SopDetail() {
       </div>
 
       <Card className="p-6">
-        <SopAttachments sopId={doc.id} canEdit />
+        <SopAttachments sopId={doc.id} canEdit={isAdmin} />
       </Card>
     </article>
   );
