@@ -467,7 +467,13 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "dispatcher" | "viewer" | "bti" | "fives" | "carrier"
-      event_source: "manual" | "fedex_api" | "ups_api" | "system" | "dhl_api"
+      event_source:
+        | "manual"
+        | "fedex_api"
+        | "ups_api"
+        | "system"
+        | "dhl_api"
+        | "purolator_api"
       shipment_direction: "inbound" | "outbound"
       shipment_mode: "courier" | "ltl" | "ftl" | "air" | "sea_fcl" | "sea_lcl"
       shipment_status:
@@ -608,7 +614,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "dispatcher", "viewer", "bti", "fives", "carrier"],
-      event_source: ["manual", "fedex_api", "ups_api", "system", "dhl_api"],
+      event_source: [
+        "manual",
+        "fedex_api",
+        "ups_api",
+        "system",
+        "dhl_api",
+        "purolator_api",
+      ],
       shipment_direction: ["inbound", "outbound"],
       shipment_mode: ["courier", "ltl", "ftl", "air", "sea_fcl", "sea_lcl"],
       shipment_status: [

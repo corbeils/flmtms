@@ -6,7 +6,7 @@ export type Carrier = string;
 export type ShipmentMode = Database["public"]["Enums"]["shipment_mode"];
 export type ShipmentStatus = Database["public"]["Enums"]["shipment_status"];
 export type ShipmentDirection = "inbound" | "outbound";
-export type EventSource = "manual" | "fedex_api" | "ups_api" | "dhl_api" | "system";
+export type EventSource = "manual" | "fedex_api" | "ups_api" | "dhl_api" | "purolator_api" | "system";
 
 export const DIRECTION_LABEL: Record<ShipmentDirection, string> = {
   inbound: "Inbound",
@@ -28,6 +28,7 @@ export const SOURCE_LABEL: Record<EventSource, string> = {
   fedex_api: "FedEx API",
   ups_api: "UPS API",
   dhl_api: "DHL API",
+  purolator_api: "Purolator API",
   system: "System",
 };
 
@@ -36,11 +37,12 @@ export const SOURCE_TONE: Record<EventSource, "muted" | "info" | "warning" | "su
   fedex_api: "info",
   ups_api: "info",
   dhl_api: "info",
+  purolator_api: "info",
   system: "muted",
 };
 
 // Carriers whose tracking will be auto-synced via API (matches carriers.code).
-export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups", "dhl"]);
+export const API_TRACKED_CARRIERS: ReadonlySet<string> = new Set(["fedex", "ups", "dhl", "purolator"]);
 
 // Compact "5 min ago" / "2 h ago" formatter for sync timestamps
 export function formatRelativeTime(iso: string | null | undefined): string {
@@ -64,6 +66,7 @@ export const CARRIER_LABEL_FALLBACK: Record<string, string> = {
   fedex: "FedEx",
   ups: "UPS",
   dhl: "DHL Express",
+  purolator: "Purolator",
   clasquin: "Clasquin",
   transport_bti: "Transport BTI",
   other: "Other",
@@ -80,6 +83,7 @@ const CARRIER_BADGE_COLORS: Record<string, { bg: string; fg: string }> = {
   ups: { bg: "#5a3a1b", fg: "#ffffff" },           // UPS brown
   fedex: { bg: "#ff6600", fg: "#ffffff" },         // FedEx orange
   dhl: { bg: "#ffcc00", fg: "#1a1a1a" },           // DHL yellow
+  purolator: { bg: "#e30613", fg: "#ffffff" },     // Purolator red
   transport_bti: { bg: "#0a2540", fg: "#ffffff" }, // BTI dark blue
 };
 
