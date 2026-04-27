@@ -124,7 +124,7 @@ export function SopAttachments({ sopId, canEdit = true, title = "Attachments", e
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold tracking-tight flex items-center gap-2">
           <Paperclip className="h-4 w-4" />
-          Attachments {items.length > 0 && <span className="text-muted-foreground font-normal">({items.length})</span>}
+          {title} {items.length > 0 && <span className="text-muted-foreground font-normal">({items.length})</span>}
         </h2>
         {canEdit && (
           <>
