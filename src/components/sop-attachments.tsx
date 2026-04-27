@@ -15,8 +15,10 @@ interface Attachment {
 }
 
 interface Props {
-  sopId: string;
+  sopId?: string | null;
   canEdit?: boolean;
+  title?: string;
+  emptyHint?: string;
 }
 
 const MAX_SIZE = 25 * 1024 * 1024; // 25 MB
@@ -38,7 +40,7 @@ function fileIcon(mime: string | null, name: string) {
   return <FileIcon className="h-4 w-4 text-muted-foreground" />;
 }
 
-export function SopAttachments({ sopId, canEdit = true }: Props) {
+export function SopAttachments({ sopId, canEdit = true, title = "Attachments", emptyHint }: Props) {
   const { user } = useAuth();
   const [items, setItems] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,11 +49,12 @@ export function SopAttachments({ sopId, canEdit = true }: Props) {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    let q = supabase
       .from("sop_attachments")
       .select("id, file_name, file_path, file_size, mime_type, created_at")
-      .eq("sop_id", sopId)
       .order("created_at", { ascending: false });
+    q = sopId ? q.eq("sop_id", sopId) : q.is("sop_id", null);
+    const { data, error } = await q;
     if (error) toast.error(error.message);
     setItems((data as Attachment[]) ?? []);
     setLoading(false);
@@ -73,14 +76,15 @@ export function SopAttachments({ sopId, canEdit = true }: Props) {
         continue;
       }
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `${sopId}/${Date.now()}-${safe}`;
+      const folder = sopId ?? "_general";
+      const path = `${folder}/${Date.now()}-${safe}`;
       const { error: upErr } = await supabase.storage
         .from("sop-attachments")
         .upload(path, file, { contentType: file.type || "application/octet-stream" });
       if (upErr) { toast.error(`${file.name}: ${upErr.message}`); continue; }
 
       const { error: insErr } = await supabase.from("sop_attachments").insert({
-        sop_id: sopId,
+        sop_id: sopId ?? null,
         file_name: file.name,
         file_path: path,
         file_size: file.size,
@@ -120,7 +124,7 @@ export function SopAttachments({ sopId, canEdit = true }: Props) {
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold tracking-tight flex items-center gap-2">
           <Paperclip className="h-4 w-4" />
-          Attachments {items.length > 0 && <span className="text-muted-foreground font-normal">({items.length})</span>}
+          {title} {items.length > 0 && <span className="text-muted-foreground font-normal">({items.length})</span>}
         </h2>
         {canEdit && (
           <>
@@ -144,7 +148,7 @@ export function SopAttachments({ sopId, canEdit = true }: Props) {
         <div className="text-xs text-muted-foreground">Loading…</div>
       ) : items.length === 0 ? (
         <div className="text-xs text-muted-foreground rounded-md border border-dashed px-4 py-6 text-center">
-          No attachments yet. {canEdit && "Upload PDF, XLSX, DOCX or other files."}
+          {emptyHint ?? `No attachments yet.${canEdit ? " Upload PDF, XLSX, DOCX or other files." : ""}`}
         </div>
       ) : (
         <ul className="divide-y rounded-md border">
