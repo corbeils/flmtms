@@ -40,7 +40,7 @@ function fileIcon(mime: string | null, name: string) {
   return <FileIcon className="h-4 w-4 text-muted-foreground" />;
 }
 
-export function SopAttachments({ sopId, canEdit = true }: Props) {
+export function SopAttachments({ sopId, canEdit = true, title = "Attachments", emptyHint }: Props) {
   const { user } = useAuth();
   const [items, setItems] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,11 +49,12 @@ export function SopAttachments({ sopId, canEdit = true }: Props) {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    let q = supabase
       .from("sop_attachments")
       .select("id, file_name, file_path, file_size, mime_type, created_at")
-      .eq("sop_id", sopId)
       .order("created_at", { ascending: false });
+    q = sopId ? q.eq("sop_id", sopId) : q.is("sop_id", null);
+    const { data, error } = await q;
     if (error) toast.error(error.message);
     setItems((data as Attachment[]) ?? []);
     setLoading(false);
