@@ -114,8 +114,9 @@ function SopList() {
         </div>
         <Card className="p-6">
           <SopAttachments
+            canEdit={isAdmin}
             title="General files"
-            emptyHint="No general SOP files yet. Upload PDF, XLSX, DOCX or other shared documents here."
+            emptyHint="No general SOP files yet."
           />
         </Card>
       </section>
