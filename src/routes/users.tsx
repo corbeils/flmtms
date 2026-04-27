@@ -320,9 +320,9 @@ function CreateUserDialog({ onCreated }: { onCreated: () => void }) {
 
   function genPassword() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$";
-    let p = "";
-    for (let i = 0; i < 14; i++) p += chars[Math.floor(Math.random() * chars.length)];
-    setPassword(p);
+    const arr = new Uint32Array(14);
+    crypto.getRandomValues(arr);
+    setPassword(Array.from(arr, (n) => chars[n % chars.length]).join(""));
   }
 
   return (
