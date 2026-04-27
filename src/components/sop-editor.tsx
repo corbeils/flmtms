@@ -98,6 +98,12 @@ export function SopEditor({ sop, onSaved, onCancel }: Props) {
           </Button>
         </div>
       </Card>
+
+      {sop && (
+        <Card className="p-6">
+          <SopAttachments sopId={sop.id} canEdit />
+        </Card>
+      )}
     </div>
   );
 }
