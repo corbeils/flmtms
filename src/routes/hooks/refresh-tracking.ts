@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { syncAllActiveUpsShipments } from "@/lib/ups-sync.server";
 import { syncAllActiveFedexShipments } from "@/lib/fedex-sync.server";
 import { syncAllActiveDhlShipments } from "@/lib/dhl-sync.server";
+import { syncAllActivePurolatorShipments } from "@/lib/purolator-sync.server";
 
 export const Route = createFileRoute("/hooks/refresh-tracking")({
   server: {
@@ -21,12 +22,13 @@ export const Route = createFileRoute("/hooks/refresh-tracking")({
         }
 
         try {
-          const [ups, fedex, dhl] = await Promise.all([
+          const [ups, fedex, dhl, purolator] = await Promise.all([
             syncAllActiveUpsShipments(),
             syncAllActiveFedexShipments(),
             syncAllActiveDhlShipments(),
+            syncAllActivePurolatorShipments(),
           ]);
-          const results = [...ups, ...fedex, ...dhl];
+          const results = [...ups, ...fedex, ...dhl, ...purolator];
           const summary = {
             total: results.length,
             ok: results.filter((r) => r.ok).length,
