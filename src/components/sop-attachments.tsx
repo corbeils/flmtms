@@ -15,8 +15,10 @@ interface Attachment {
 }
 
 interface Props {
-  sopId: string;
+  sopId?: string | null;
   canEdit?: boolean;
+  title?: string;
+  emptyHint?: string;
 }
 
 const MAX_SIZE = 25 * 1024 * 1024; // 25 MB
