@@ -8,6 +8,7 @@ import { useIsAdmin } from "@/lib/use-is-admin";
 import { SopEditor } from "@/components/sop-editor";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { SopAttachments } from "@/components/sop-attachments";
 
 export const Route = createFileRoute("/sop/$sopId")({
   component: SopDetail,
@@ -126,6 +127,10 @@ function SopDetail() {
       <div className="prose prose-sm md:prose-base max-w-none whitespace-pre-wrap text-foreground leading-relaxed">
         {doc.content}
       </div>
+
+      <Card className="p-6">
+        <SopAttachments sopId={doc.id} canEdit />
+      </Card>
     </article>
   );
 }

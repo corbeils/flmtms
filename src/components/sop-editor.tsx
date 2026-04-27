@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Save, X } from "lucide-react";
+import { SopAttachments } from "@/components/sop-attachments";
 
 interface ExistingSop {
   id: string;
@@ -97,6 +98,12 @@ export function SopEditor({ sop, onSaved, onCancel }: Props) {
           </Button>
         </div>
       </Card>
+
+      {sop && (
+        <Card className="p-6">
+          <SopAttachments sopId={sop.id} canEdit />
+        </Card>
+      )}
     </div>
   );
 }
