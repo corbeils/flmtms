@@ -148,7 +148,7 @@ export function SopAttachments({ sopId, canEdit = true, title = "Attachments", e
         <div className="text-xs text-muted-foreground">Loading…</div>
       ) : items.length === 0 ? (
         <div className="text-xs text-muted-foreground rounded-md border border-dashed px-4 py-6 text-center">
-          No attachments yet. {canEdit && "Upload PDF, XLSX, DOCX or other files."}
+          {emptyHint ?? `No attachments yet.${canEdit ? " Upload PDF, XLSX, DOCX or other files." : ""}`}
         </div>
       ) : (
         <ul className="divide-y rounded-md border">
