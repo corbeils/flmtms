@@ -60,11 +60,15 @@ function SopList() {
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">SOP</h1>
-          <p className="text-muted-foreground text-sm mt-1">Standard Operating Procedures — admin only.</p>
+          <p className="text-muted-foreground text-sm mt-1">
+            Standard Operating Procedures{isAdmin ? " — admin only." : " — read only."}
+          </p>
         </div>
-        <Button asChild>
-          <Link to="/sop/new"><Plus className="h-4 w-4 mr-2" />New SOP</Link>
-        </Button>
+        {isAdmin && (
+          <Button asChild>
+            <Link to="/sop/new"><Plus className="h-4 w-4 mr-2" />New SOP</Link>
+          </Button>
+        )}
       </header>
 
       {loading ? (
