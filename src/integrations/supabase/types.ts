@@ -385,7 +385,7 @@ export type Database = {
           file_size: number | null
           id: string
           mime_type: string | null
-          sop_id: string
+          sop_id: string | null
           uploaded_by: string
         }
         Insert: {
@@ -395,7 +395,7 @@ export type Database = {
           file_size?: number | null
           id?: string
           mime_type?: string | null
-          sop_id: string
+          sop_id?: string | null
           uploaded_by: string
         }
         Update: {
@@ -405,7 +405,7 @@ export type Database = {
           file_size?: number | null
           id?: string
           mime_type?: string | null
-          sop_id?: string
+          sop_id?: string | null
           uploaded_by?: string
         }
         Relationships: [
