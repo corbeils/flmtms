@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Save, X } from "lucide-react";
 import { SopAttachments } from "@/components/sop-attachments";
+import { RichEditor } from "@/components/rich-editor";
 
 interface ExistingSop {
   id: string;
@@ -83,8 +84,12 @@ export function SopEditor({ sop, onSaved, onCancel }: Props) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="content">Content</Label>
-          <Textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} rows={18} className="resize-y" placeholder="Write the full procedure here…" />
+          <Label>Content</Label>
+          <RichEditor
+            value={content}
+            onChange={setContent}
+            placeholder="Write the full procedure here…"
+          />
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t pt-4">
