@@ -97,6 +97,21 @@ function SopList() {
           ))}
         </div>
       )}
+
+      <section className="pt-6 border-t">
+        <div className="mb-4">
+          <h2 className="text-xl font-semibold tracking-tight">General SOP files</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Shared documents that don't belong to a specific SOP (templates, references, forms…).
+          </p>
+        </div>
+        <Card className="p-6">
+          <SopAttachments
+            title="General files"
+            emptyHint="No general SOP files yet. Upload PDF, XLSX, DOCX or other shared documents here."
+          />
+        </Card>
+      </section>
     </div>
   );
 }
