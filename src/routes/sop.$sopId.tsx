@@ -127,6 +127,10 @@ function SopDetail() {
       <div className="prose prose-sm md:prose-base max-w-none whitespace-pre-wrap text-foreground leading-relaxed">
         {doc.content}
       </div>
+
+      <Card className="p-6">
+        <SopAttachments sopId={doc.id} canEdit />
+      </Card>
     </article>
   );
 }
