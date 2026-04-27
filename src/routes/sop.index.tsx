@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, FileText, ArrowRight } from "lucide-react";
 import { useIsAdmin } from "@/lib/use-is-admin";
+import { SopAttachments } from "@/components/sop-attachments";
 
 export const Route = createFileRoute("/sop/")({
   component: SopList,
