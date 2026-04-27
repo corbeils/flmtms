@@ -29,13 +29,16 @@ function SopDetail() {
   const { sopId } = Route.useParams();
   const navigate = useNavigate();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { roles, loading: rolesLoading } = useUserRoles();
+  const isFives = roles.includes("fives");
+  const canView = isAdmin || isFives;
   const [doc, setDoc] = useState<SopFull | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    if (!adminLoading && !isAdmin) navigate({ to: "/" });
-  }, [isAdmin, adminLoading, navigate]);
+    if (!adminLoading && !rolesLoading && !canView) navigate({ to: "/" });
+  }, [canView, adminLoading, rolesLoading, navigate]);
 
   const load = async () => {
     setLoading(true);
