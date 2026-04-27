@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, FileText, ArrowRight } from "lucide-react";
-import { useIsAdmin } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import { SopAttachments } from "@/components/sop-attachments";
 
 export const Route = createFileRoute("/sop/")({
@@ -24,16 +24,19 @@ function SopList() {
   const [docs, setDocs] = useState<SopRow[]>([]);
   const [loading, setLoading] = useState(true);
   const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { roles, loading: rolesLoading } = useUserRoles();
+  const isFives = roles.includes("fives");
+  const canView = isAdmin || isFives;
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!adminLoading && !isAdmin) {
+    if (!adminLoading && !rolesLoading && !canView) {
       navigate({ to: "/" });
     }
-  }, [isAdmin, adminLoading, navigate]);
+  }, [canView, adminLoading, rolesLoading, navigate]);
 
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!canView) return;
     let mounted = true;
     (async () => {
       const { data } = await supabase
@@ -46,9 +49,9 @@ function SopList() {
       }
     })();
     return () => { mounted = false; };
-  }, [isAdmin]);
+  }, [canView]);
 
-  if (adminLoading || !isAdmin) {
+  if (adminLoading || rolesLoading || !canView) {
     return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   }
 
@@ -57,11 +60,15 @@ function SopList() {
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">SOP</h1>
-          <p className="text-muted-foreground text-sm mt-1">Standard Operating Procedures — admin only.</p>
+          <p className="text-muted-foreground text-sm mt-1">
+            Standard Operating Procedures{isAdmin ? " — admin only." : " — read only."}
+          </p>
         </div>
-        <Button asChild>
-          <Link to="/sop/new"><Plus className="h-4 w-4 mr-2" />New SOP</Link>
-        </Button>
+        {isAdmin && (
+          <Button asChild>
+            <Link to="/sop/new"><Plus className="h-4 w-4 mr-2" />New SOP</Link>
+          </Button>
+        )}
       </header>
 
       {loading ? (
@@ -107,8 +114,9 @@ function SopList() {
         </div>
         <Card className="p-6">
           <SopAttachments
+            canEdit={isAdmin}
             title="General files"
-            emptyHint="No general SOP files yet. Upload PDF, XLSX, DOCX or other shared documents here."
+            emptyHint="No general SOP files yet."
           />
         </Card>
       </section>

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
-import { useIsAdmin } from "@/lib/use-is-admin";
+import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import { SopEditor } from "@/components/sop-editor";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -29,13 +29,16 @@ function SopDetail() {
   const { sopId } = Route.useParams();
   const navigate = useNavigate();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { roles, loading: rolesLoading } = useUserRoles();
+  const isFives = roles.includes("fives");
+  const canView = isAdmin || isFives;
   const [doc, setDoc] = useState<SopFull | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    if (!adminLoading && !isAdmin) navigate({ to: "/" });
-  }, [isAdmin, adminLoading, navigate]);
+    if (!adminLoading && !rolesLoading && !canView) navigate({ to: "/" });
+  }, [canView, adminLoading, rolesLoading, navigate]);
 
   const load = async () => {
     setLoading(true);
@@ -49,8 +52,8 @@ function SopDetail() {
   };
 
   useEffect(() => {
-    if (isAdmin) load();
-  }, [sopId, isAdmin]);
+    if (canView) load();
+  }, [sopId, canView]);
 
   const onDelete = async () => {
     if (!doc) return;
@@ -60,7 +63,7 @@ function SopDetail() {
     navigate({ to: "/sop" });
   };
 
-  if (adminLoading || !isAdmin || loading) {
+  if (adminLoading || rolesLoading || !canView || loading) {
     return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   }
   if (!doc) {
@@ -92,28 +95,30 @@ function SopDetail() {
         <Button asChild variant="ghost" size="sm">
           <Link to="/sop"><ArrowLeft className="h-4 w-4 mr-2" />All SOP</Link>
         </Button>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <Pencil className="h-4 w-4 mr-2" />Edit
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" size="sm" className="text-destructive">
-                <Trash2 className="h-4 w-4 mr-2" />Delete
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete this SOP?</AlertDialogTitle>
-                <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
+        {isAdmin && (
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+              <Pencil className="h-4 w-4 mr-2" />Edit
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" className="text-destructive">
+                  <Trash2 className="h-4 w-4 mr-2" />Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this SOP?</AlertDialogTitle>
+                  <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        )}
       </div>
 
       <header className="space-y-3">
@@ -129,7 +134,7 @@ function SopDetail() {
       </div>
 
       <Card className="p-6">
-        <SopAttachments sopId={doc.id} canEdit />
+        <SopAttachments sopId={doc.id} canEdit={isAdmin} />
       </Card>
     </article>
   );
