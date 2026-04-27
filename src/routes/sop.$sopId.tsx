@@ -52,8 +52,8 @@ function SopDetail() {
   };
 
   useEffect(() => {
-    if (isAdmin) load();
-  }, [sopId, isAdmin]);
+    if (canView) load();
+  }, [sopId, canView]);
 
   const onDelete = async () => {
     if (!doc) return;
@@ -63,7 +63,7 @@ function SopDetail() {
     navigate({ to: "/sop" });
   };
 
-  if (adminLoading || !isAdmin || loading) {
+  if (adminLoading || rolesLoading || !canView || loading) {
     return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   }
   if (!doc) {
