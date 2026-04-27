@@ -76,14 +76,15 @@ export function SopAttachments({ sopId, canEdit = true, title = "Attachments", e
         continue;
       }
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `${sopId}/${Date.now()}-${safe}`;
+      const folder = sopId ?? "_general";
+      const path = `${folder}/${Date.now()}-${safe}`;
       const { error: upErr } = await supabase.storage
         .from("sop-attachments")
         .upload(path, file, { contentType: file.type || "application/octet-stream" });
       if (upErr) { toast.error(`${file.name}: ${upErr.message}`); continue; }
 
       const { error: insErr } = await supabase.from("sop_attachments").insert({
-        sop_id: sopId,
+        sop_id: sopId ?? null,
         file_name: file.name,
         file_path: path,
         file_size: file.size,
