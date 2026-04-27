@@ -135,7 +135,6 @@ function AppShell() {
             <>
               <SidebarLink to="/carriers" icon={<Truck className="h-4 w-4" />} label="Carriers" />
               <SidebarLink to="/users" icon={<Users className="h-4 w-4" />} label="Users" />
-              <SidebarLink to="/roles" icon={<ShieldCheck className="h-4 w-4" />} label="Roles" />
             </>
           )}
         </nav>
