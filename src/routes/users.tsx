@@ -77,6 +77,7 @@ interface ManagedUser {
   last_sign_in_at: string | null;
   banned_until: string | null;
   roles: Role[];
+  is_super_admin: boolean;
 }
 
 function getAuthHeaders() {
