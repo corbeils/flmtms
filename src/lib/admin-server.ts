@@ -1,16 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSuperAdminUser } from "@/lib/super-admin.server";
 import { z } from "zod";
 
 const ROLES = ["admin", "dispatcher", "carrier", "fives"] as const;
 type AppRole = (typeof ROLES)[number];
 
-// Super admin account: protected from all modifications by other admins.
-const SUPER_ADMIN_ID = "bd5b4853-b21a-4d3d-a043-e0954bbe739f";
-
-function assertNotSuperAdminTarget(targetUserId: string, actingUserId: string) {
-  if (targetUserId === SUPER_ADMIN_ID && actingUserId !== SUPER_ADMIN_ID) {
+async function assertNotSuperAdminTarget(targetUserId: string, actingUserId: string) {
+  if (targetUserId === actingUserId) return;
+  if (await isSuperAdminUser(targetUserId)) {
     throw new Error("This account is protected and cannot be modified by other admins.");
   }
 }
@@ -59,6 +58,13 @@ export const listUsers = createServerFn({ method: "POST" })
 
     const authByUser = new Map(authUsers.users.map((u) => [u.id, u]));
 
+    // Load super admin set from data table (no hardcoded UUID)
+    const { data: supers, error: sErr } = await supabaseAdmin
+      .from("super_admin_users" as any)
+      .select("user_id");
+    if (sErr) throw new Error(sErr.message);
+    const superAdminIds = new Set<string>((supers ?? []).map((s: any) => s.user_id));
+
     return {
       users: (profiles ?? []).map((p) => {
         const a = authByUser.get(p.user_id);
@@ -71,7 +77,7 @@ export const listUsers = createServerFn({ method: "POST" })
           last_sign_in_at: a?.last_sign_in_at ?? null,
           banned_until: (a as any)?.banned_until ?? null,
           roles: rolesByUser.get(p.user_id) ?? [],
-          is_super_admin: p.user_id === SUPER_ADMIN_ID,
+          is_super_admin: superAdminIds.has(p.user_id),
         };
       }),
     };
@@ -81,7 +87,7 @@ export const getMyAdminFlags = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { userId } = context;
-    return { is_super_admin: userId === SUPER_ADMIN_ID };
+    return { is_super_admin: await isSuperAdminUser(userId) };
   });
 
 const createSchema = z.object({
@@ -128,7 +134,7 @@ export const setUserRole = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     await supabaseAdmin.from("user_roles").delete().eq("user_id", data.user_id);
     const { error } = await supabaseAdmin
@@ -149,7 +155,7 @@ export const resetUserPassword = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
       password: data.new_password,
@@ -169,7 +175,7 @@ export const setUserActive = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     if (data.user_id === userId && !data.is_active) {
       throw new Error("You cannot deactivate your own account");
@@ -199,7 +205,7 @@ export const deleteUser = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     if (data.user_id === userId) {
       throw new Error("You cannot delete your own account");
@@ -263,7 +269,7 @@ export const addCarrierAccess = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin
       .from("user_carrier_access")
@@ -281,7 +287,7 @@ export const removeCarrierAccess = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin
       .from("user_carrier_access")
