@@ -6,6 +6,7 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import FontFamily from "@tiptap/extension-font-family";
 import { Color } from "@tiptap/extension-color";
+import DOMPurify from "dompurify";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -310,10 +311,15 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
 }
 
 export function RichContentView({ html }: { html: string }) {
+  const clean = DOMPurify.sanitize(html ?? "", {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ["script", "style", "iframe", "object", "embed"],
+    FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover", "onfocus", "onblur"],
+  });
   return (
     <div
       className="prose prose-sm md:prose-base max-w-none text-foreground leading-relaxed [&_img]:rounded-md [&_img]:max-w-full [&_img]:h-auto [&_img]:my-3"
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: clean }}
     />
   );
 }
