@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -34,6 +34,41 @@ import {
   Loader2,
 } from "lucide-react";
 import { useState } from "react";
+
+const SOP_BUCKET = "sop-content";
+const SIGNED_URL_TTL_SECONDS = 3600;
+
+/** Extract the object path inside the sop-content bucket from a stored URL (signed or legacy public). */
+function extractSopContentPath(url: string): string | null {
+  if (!url) return null;
+  const m = url.match(/\/object\/(?:public|sign)\/sop-content\/([^?#]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function signSopContentPath(path: string): Promise<string | null> {
+  const { data, error } = await supabase.storage
+    .from(SOP_BUCKET)
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}
+
+/** Find <img> tags that reference the sop-content bucket and refresh their src with a signed URL. */
+async function resolveSignedImagesIn(container: HTMLElement) {
+  const imgs = Array.from(container.querySelectorAll("img"));
+  await Promise.all(
+    imgs.map(async (img) => {
+      const explicit = img.getAttribute("data-sop-path");
+      const path = explicit || extractSopContentPath(img.getAttribute("src") || "");
+      if (!path) return;
+      const signed = await signSopContentPath(path);
+      if (signed) {
+        img.setAttribute("src", signed);
+        img.setAttribute("data-sop-path", path);
+      }
+    }),
+  );
+}
 
 interface Props {
   value: string;
