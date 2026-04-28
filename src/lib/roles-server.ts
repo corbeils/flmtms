@@ -37,7 +37,7 @@ export const listPermissionsMatrix = createServerFn({ method: "POST" })
       roles: ROLES as readonly string[],
       permissions: permissions ?? [],
       assignments: rolePerms ?? [],
-      isSuperAdmin: userId === SUPER_ADMIN_ID,
+      isSuperAdmin: await isSuperAdminUser(userId),
     };
   });
 
