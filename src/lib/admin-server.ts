@@ -1,16 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSuperAdminUser } from "@/lib/super-admin.server";
 import { z } from "zod";
 
 const ROLES = ["admin", "dispatcher", "carrier", "fives"] as const;
 type AppRole = (typeof ROLES)[number];
 
-// Super admin account: protected from all modifications by other admins.
-const SUPER_ADMIN_ID = "bd5b4853-b21a-4d3d-a043-e0954bbe739f";
-
-function assertNotSuperAdminTarget(targetUserId: string, actingUserId: string) {
-  if (targetUserId === SUPER_ADMIN_ID && actingUserId !== SUPER_ADMIN_ID) {
+async function assertNotSuperAdminTarget(targetUserId: string, actingUserId: string) {
+  if (targetUserId === actingUserId) return;
+  if (await isSuperAdminUser(targetUserId)) {
     throw new Error("This account is protected and cannot be modified by other admins.");
   }
 }
