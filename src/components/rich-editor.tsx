@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -34,6 +34,41 @@ import {
   Loader2,
 } from "lucide-react";
 import { useState } from "react";
+
+const SOP_BUCKET = "sop-content";
+const SIGNED_URL_TTL_SECONDS = 3600;
+
+/** Extract the object path inside the sop-content bucket from a stored URL (signed or legacy public). */
+function extractSopContentPath(url: string): string | null {
+  if (!url) return null;
+  const m = url.match(/\/object\/(?:public|sign)\/sop-content\/([^?#]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function signSopContentPath(path: string): Promise<string | null> {
+  const { data, error } = await supabase.storage
+    .from(SOP_BUCKET)
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}
+
+/** Find <img> tags that reference the sop-content bucket and refresh their src with a signed URL. */
+async function resolveSignedImagesIn(container: HTMLElement) {
+  const imgs = Array.from(container.querySelectorAll("img"));
+  await Promise.all(
+    imgs.map(async (img) => {
+      const explicit = img.getAttribute("data-sop-path");
+      const path = explicit || extractSopContentPath(img.getAttribute("src") || "");
+      if (!path) return;
+      const signed = await signSopContentPath(path);
+      if (signed) {
+        img.setAttribute("src", signed);
+        img.setAttribute("data-sop-path", path);
+      }
+    }),
+  );
+}
 
 interface Props {
   value: string;
@@ -101,15 +136,25 @@ function Toolbar({ editor }: { editor: Editor }) {
       const ext = file.name.split(".").pop() || "png";
       const path = `${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage
-        .from("sop-content")
+        .from(SOP_BUCKET)
         .upload(path, file, { contentType: file.type, upsert: false });
       if (error) {
         setUploading(false);
         toast.error(error.message);
         return;
       }
-      const { data } = supabase.storage.from("sop-content").getPublicUrl(path);
-      editor.chain().focus().setImage({ src: data.publicUrl, alt: file.name }).run();
+      const signed = await signSopContentPath(path);
+      if (!signed) {
+        setUploading(false);
+        toast.error("Could not generate a preview URL for this image.");
+        return;
+      }
+      // Insert image with data-sop-path so we can re-sign it on every render.
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: signed, alt: file.name, "data-sop-path": path } as any)
+        .run();
       setUploading(false);
     },
     [editor],
@@ -271,6 +316,22 @@ function Toolbar({ editor }: { editor: Editor }) {
   );
 }
 
+// Custom Image extension that preserves a `data-sop-path` attribute so we can
+// re-sign the URL on every render (signed URLs expire).
+const SopImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      "data-sop-path": {
+        default: null,
+        parseHTML: (el) => (el as HTMLElement).getAttribute("data-sop-path"),
+        renderHTML: (attrs) =>
+          attrs["data-sop-path"] ? { "data-sop-path": attrs["data-sop-path"] } : {},
+      },
+    };
+  },
+});
+
 export function RichEditor({ value, onChange, editable = true, placeholder }: Props) {
   const editor = useEditor({
     extensions: [
@@ -279,7 +340,7 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
       TextStyle,
       FontFamily.configure({ types: ["textStyle"] }),
       Color.configure({ types: ["textStyle"] }),
-      Image.configure({ inline: false, allowBase64: false }),
+      SopImage.configure({ inline: false, allowBase64: false }),
     ],
     content: value || "",
     editable,
@@ -293,6 +354,13 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     immediatelyRender: false,
   });
+
+  // Refresh signed URLs for every SOP-bucket image already present in the editor DOM.
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom as HTMLElement;
+    void resolveSignedImagesIn(dom);
+  }, [editor, value]);
 
   if (!editor) {
     return (
@@ -311,13 +379,23 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
 }
 
 export function RichContentView({ html }: { html: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const clean = DOMPurify.sanitize(html ?? "", {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ["script", "style", "iframe", "object", "embed"],
     FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover", "onfocus", "onblur"],
+    ADD_ATTR: ["data-sop-path"],
   });
+
+  useEffect(() => {
+    if (containerRef.current) {
+      void resolveSignedImagesIn(containerRef.current);
+    }
+  }, [clean]);
+
   return (
     <div
+      ref={containerRef}
       className="prose prose-sm md:prose-base max-w-none text-foreground leading-relaxed [&_img]:rounded-md [&_img]:max-w-full [&_img]:h-auto [&_img]:my-3"
       dangerouslySetInnerHTML={{ __html: clean }}
     />
