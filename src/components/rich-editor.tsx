@@ -136,15 +136,25 @@ function Toolbar({ editor }: { editor: Editor }) {
       const ext = file.name.split(".").pop() || "png";
       const path = `${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage
-        .from("sop-content")
+        .from(SOP_BUCKET)
         .upload(path, file, { contentType: file.type, upsert: false });
       if (error) {
         setUploading(false);
         toast.error(error.message);
         return;
       }
-      const { data } = supabase.storage.from("sop-content").getPublicUrl(path);
-      editor.chain().focus().setImage({ src: data.publicUrl, alt: file.name }).run();
+      const signed = await signSopContentPath(path);
+      if (!signed) {
+        setUploading(false);
+        toast.error("Could not generate a preview URL for this image.");
+        return;
+      }
+      // Insert image with data-sop-path so we can re-sign it on every render.
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: signed, alt: file.name, "data-sop-path": path } as any)
+        .run();
       setUploading(false);
     },
     [editor],
