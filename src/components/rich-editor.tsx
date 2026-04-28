@@ -316,6 +316,22 @@ function Toolbar({ editor }: { editor: Editor }) {
   );
 }
 
+// Custom Image extension that preserves a `data-sop-path` attribute so we can
+// re-sign the URL on every render (signed URLs expire).
+const SopImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      "data-sop-path": {
+        default: null,
+        parseHTML: (el) => (el as HTMLElement).getAttribute("data-sop-path"),
+        renderHTML: (attrs) =>
+          attrs["data-sop-path"] ? { "data-sop-path": attrs["data-sop-path"] } : {},
+      },
+    };
+  },
+});
+
 export function RichEditor({ value, onChange, editable = true, placeholder }: Props) {
   const editor = useEditor({
     extensions: [
@@ -324,7 +340,7 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
       TextStyle,
       FontFamily.configure({ types: ["textStyle"] }),
       Color.configure({ types: ["textStyle"] }),
-      Image.configure({ inline: false, allowBase64: false }),
+      SopImage.configure({ inline: false, allowBase64: false }),
     ],
     content: value || "",
     editable,
@@ -338,6 +354,13 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     immediatelyRender: false,
   });
+
+  // Refresh signed URLs for every SOP-bucket image already present in the editor DOM.
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom as HTMLElement;
+    void resolveSignedImagesIn(dom);
+  }, [editor, value]);
 
   if (!editor) {
     return (
@@ -356,13 +379,23 @@ export function RichEditor({ value, onChange, editable = true, placeholder }: Pr
 }
 
 export function RichContentView({ html }: { html: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const clean = DOMPurify.sanitize(html ?? "", {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ["script", "style", "iframe", "object", "embed"],
     FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover", "onfocus", "onblur"],
+    ADD_ATTR: ["data-sop-path"],
   });
+
+  useEffect(() => {
+    if (containerRef.current) {
+      void resolveSignedImagesIn(containerRef.current);
+    }
+  }, [clean]);
+
   return (
     <div
+      ref={containerRef}
       className="prose prose-sm md:prose-base max-w-none text-foreground leading-relaxed [&_img]:rounded-md [&_img]:max-w-full [&_img]:h-auto [&_img]:my-3"
       dangerouslySetInnerHTML={{ __html: clean }}
     />
