@@ -134,7 +134,7 @@ export const setUserRole = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     await supabaseAdmin.from("user_roles").delete().eq("user_id", data.user_id);
     const { error } = await supabaseAdmin
@@ -155,7 +155,7 @@ export const resetUserPassword = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
       password: data.new_password,
@@ -175,7 +175,7 @@ export const setUserActive = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     if (data.user_id === userId && !data.is_active) {
       throw new Error("You cannot deactivate your own account");
@@ -205,7 +205,7 @@ export const deleteUser = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     if (data.user_id === userId) {
       throw new Error("You cannot delete your own account");
@@ -269,7 +269,7 @@ export const addCarrierAccess = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin
       .from("user_carrier_access")
@@ -287,7 +287,7 @@ export const removeCarrierAccess = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
-    assertNotSuperAdminTarget(data.user_id, userId);
+    await assertNotSuperAdminTarget(data.user_id, userId);
 
     const { error } = await supabaseAdmin
       .from("user_carrier_access")
