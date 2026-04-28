@@ -448,6 +448,24 @@ export type Database = {
         }
         Relationships: []
       }
+      super_admin_users: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_carrier_access: {
         Row: {
           carrier_code: string
