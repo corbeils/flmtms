@@ -55,7 +55,7 @@ export const setRolePermission = createServerFn({ method: "POST" })
     await assertAdmin(supabase, userId);
 
     // The 'admin' role permissions are locked to the super admin.
-    if (data.role === "admin" && userId !== SUPER_ADMIN_ID) {
+    if (data.role === "admin" && !(await isSuperAdminUser(userId))) {
       throw new Error("Only the super admin can change the admin role's permissions.");
     }
 
