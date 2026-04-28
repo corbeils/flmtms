@@ -1,12 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSuperAdminUser } from "@/lib/super-admin.server";
 import { z } from "zod";
 
 const ROLES = ["admin", "carrier", "fives"] as const;
 type AppRole = (typeof ROLES)[number];
-
-const SUPER_ADMIN_ID = "bd5b4853-b21a-4d3d-a043-e0954bbe739f";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", {
