@@ -71,9 +71,17 @@ export const listUsers = createServerFn({ method: "POST" })
           last_sign_in_at: a?.last_sign_in_at ?? null,
           banned_until: (a as any)?.banned_until ?? null,
           roles: rolesByUser.get(p.user_id) ?? [],
+          is_super_admin: p.user_id === SUPER_ADMIN_ID,
         };
       }),
     };
+  });
+
+export const getMyAdminFlags = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { userId } = context;
+    return { is_super_admin: userId === SUPER_ADMIN_ID };
   });
 
 const createSchema = z.object({
