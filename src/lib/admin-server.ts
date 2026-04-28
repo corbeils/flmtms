@@ -58,6 +58,13 @@ export const listUsers = createServerFn({ method: "POST" })
 
     const authByUser = new Map(authUsers.users.map((u) => [u.id, u]));
 
+    // Load super admin set from data table (no hardcoded UUID)
+    const { data: supers, error: sErr } = await supabaseAdmin
+      .from("super_admin_users" as any)
+      .select("user_id");
+    if (sErr) throw new Error(sErr.message);
+    const superAdminIds = new Set<string>((supers ?? []).map((s: any) => s.user_id));
+
     return {
       users: (profiles ?? []).map((p) => {
         const a = authByUser.get(p.user_id);
@@ -70,7 +77,7 @@ export const listUsers = createServerFn({ method: "POST" })
           last_sign_in_at: a?.last_sign_in_at ?? null,
           banned_until: (a as any)?.banned_until ?? null,
           roles: rolesByUser.get(p.user_id) ?? [],
-          is_super_admin: p.user_id === SUPER_ADMIN_ID,
+          is_super_admin: superAdminIds.has(p.user_id),
         };
       }),
     };
@@ -80,7 +87,7 @@ export const getMyAdminFlags = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { userId } = context;
-    return { is_super_admin: userId === SUPER_ADMIN_ID };
+    return { is_super_admin: await isSuperAdminUser(userId) };
   });
 
 const createSchema = z.object({
