@@ -77,6 +77,7 @@ interface ManagedUser {
   last_sign_in_at: string | null;
   banned_until: string | null;
   roles: Role[];
+  is_super_admin: boolean;
 }
 
 function getAuthHeaders() {
@@ -189,7 +190,7 @@ function UserRow({
   const role = (user.roles[0] ?? "carrier") as Role;
   const isBanned = !!user.banned_until && new Date(user.banned_until) > new Date();
   const active = user.is_active && !isBanned;
-  const isSuperAdmin = user.user_id === "bd5b4853-b21a-4d3d-a043-e0954bbe739f";
+  const isSuperAdmin = user.is_super_admin;
   const locked = isSelf || isSuperAdmin;
 
   async function changeRole(next: Role) {
