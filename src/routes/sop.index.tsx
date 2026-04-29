@@ -107,13 +107,20 @@ function SopList() {
         </Card>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
-          {docs.map((d) => (
+          {visible.map((d) => (
             <Link key={d.id} to="/sop/$sopId" params={{ sopId: d.id }} className="group">
               <Card className="overflow-hidden h-full transition-shadow hover:shadow-md">
                 <div className="p-5 space-y-2">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <FileText className="h-3.5 w-3.5" />
                     <span>Updated {new Date(d.updated_at).toLocaleDateString()}</span>
+                    {isAdmin && (
+                      d.status === "draft" ? (
+                        <Badge variant="secondary" className="ml-auto gap-1"><FileEdit className="h-3 w-3" />Draft</Badge>
+                      ) : (
+                        <Badge className="ml-auto gap-1"><Check className="h-3 w-3" />Published</Badge>
+                      )
+                    )}
                   </div>
                   <h2 className="text-lg font-semibold tracking-tight group-hover:text-primary transition-colors">{d.title}</h2>
                   {d.excerpt && <p className="text-sm text-muted-foreground line-clamp-3">{d.excerpt}</p>}
@@ -125,7 +132,8 @@ function SopList() {
             </Link>
           ))}
         </div>
-      )}
+      );
+      })()}
 
       <section className="pt-6 border-t">
         <div className="mb-4">
