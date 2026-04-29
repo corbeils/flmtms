@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, FileText, ArrowRight, FileEdit, Check } from "lucide-react";
+import { Plus, FileText, ArrowRight, FileEdit, Check, Archive } from "lucide-react";
 import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import { ShippingProcedureAttachments } from "@/components/shipping-procedure-attachments";
 import { Badge } from "@/components/ui/badge";
@@ -18,12 +18,12 @@ interface Row {
   id: string;
   title: string;
   excerpt: string | null;
-  status: "draft" | "published";
+  status: "draft" | "published" | "archived";
   created_at: string;
   updated_at: string;
 }
 
-type Filter = "all" | "published" | "draft";
+type Filter = "all" | "published" | "draft" | "archived";
 
 function ShippingProcedureList() {
   const [docs, setDocs] = useState<Row[]>([]);
@@ -87,6 +87,9 @@ function ShippingProcedureList() {
             <TabsTrigger value="draft">
               Drafts ({docs.filter((d) => d.status === "draft").length})
             </TabsTrigger>
+            <TabsTrigger value="archived">
+              Archived ({docs.filter((d) => d.status === "archived").length})
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       )}
@@ -117,6 +120,8 @@ function ShippingProcedureList() {
                     {isAdmin && (
                       d.status === "draft" ? (
                         <Badge variant="secondary" className="ml-auto gap-1"><FileEdit className="h-3 w-3" />Draft</Badge>
+                      ) : d.status === "archived" ? (
+                        <Badge variant="muted" className="ml-auto gap-1"><Archive className="h-3 w-3" />Archived</Badge>
                       ) : (
                         <Badge className="ml-auto gap-1"><Check className="h-3 w-3" />Published</Badge>
                       )
