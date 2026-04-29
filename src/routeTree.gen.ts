@@ -16,10 +16,13 @@ import { Route as CarriersRouteImport } from './routes/carriers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SopIndexRouteImport } from './routes/sop.index'
+import { Route as ShippingProcedureIndexRouteImport } from './routes/shipping-procedure.index'
 import { Route as ShipmentsIndexRouteImport } from './routes/shipments.index'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as SopNewRouteImport } from './routes/sop.new'
 import { Route as SopSopIdRouteImport } from './routes/sop.$sopId'
+import { Route as ShippingProcedureNewRouteImport } from './routes/shipping-procedure.new'
+import { Route as ShippingProcedureDocIdRouteImport } from './routes/shipping-procedure.$docId'
 import { Route as ShipmentsNewRouteImport } from './routes/shipments.new'
 import { Route as ShipmentsShipmentIdRouteImport } from './routes/shipments.$shipmentId'
 import { Route as NewsNewRouteImport } from './routes/news.new'
@@ -62,6 +65,11 @@ const SopIndexRoute = SopIndexRouteImport.update({
   path: '/sop/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShippingProcedureIndexRoute = ShippingProcedureIndexRouteImport.update({
+  id: '/shipping-procedure/',
+  path: '/shipping-procedure/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShipmentsIndexRoute = ShipmentsIndexRouteImport.update({
   id: '/shipments/',
   path: '/shipments/',
@@ -80,6 +88,16 @@ const SopNewRoute = SopNewRouteImport.update({
 const SopSopIdRoute = SopSopIdRouteImport.update({
   id: '/sop/$sopId',
   path: '/sop/$sopId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingProcedureNewRoute = ShippingProcedureNewRouteImport.update({
+  id: '/shipping-procedure/new',
+  path: '/shipping-procedure/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingProcedureDocIdRoute = ShippingProcedureDocIdRouteImport.update({
+  id: '/shipping-procedure/$docId',
+  path: '/shipping-procedure/$docId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShipmentsNewRoute = ShipmentsNewRouteImport.update({
@@ -126,10 +144,13 @@ export interface FileRoutesByFullPath {
   '/news/new': typeof NewsNewRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
+  '/shipping-procedure/$docId': typeof ShippingProcedureDocIdRoute
+  '/shipping-procedure/new': typeof ShippingProcedureNewRoute
   '/sop/$sopId': typeof SopSopIdRoute
   '/sop/new': typeof SopNewRoute
   '/news/': typeof NewsIndexRoute
   '/shipments/': typeof ShipmentsIndexRoute
+  '/shipping-procedure/': typeof ShippingProcedureIndexRoute
   '/sop/': typeof SopIndexRoute
 }
 export interface FileRoutesByTo {
@@ -145,10 +166,13 @@ export interface FileRoutesByTo {
   '/news/new': typeof NewsNewRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
+  '/shipping-procedure/$docId': typeof ShippingProcedureDocIdRoute
+  '/shipping-procedure/new': typeof ShippingProcedureNewRoute
   '/sop/$sopId': typeof SopSopIdRoute
   '/sop/new': typeof SopNewRoute
   '/news': typeof NewsIndexRoute
   '/shipments': typeof ShipmentsIndexRoute
+  '/shipping-procedure': typeof ShippingProcedureIndexRoute
   '/sop': typeof SopIndexRoute
 }
 export interface FileRoutesById {
@@ -165,10 +189,13 @@ export interface FileRoutesById {
   '/news/new': typeof NewsNewRoute
   '/shipments/$shipmentId': typeof ShipmentsShipmentIdRoute
   '/shipments/new': typeof ShipmentsNewRoute
+  '/shipping-procedure/$docId': typeof ShippingProcedureDocIdRoute
+  '/shipping-procedure/new': typeof ShippingProcedureNewRoute
   '/sop/$sopId': typeof SopSopIdRoute
   '/sop/new': typeof SopNewRoute
   '/news/': typeof NewsIndexRoute
   '/shipments/': typeof ShipmentsIndexRoute
+  '/shipping-procedure/': typeof ShippingProcedureIndexRoute
   '/sop/': typeof SopIndexRoute
 }
 export interface FileRouteTypes {
@@ -186,10 +213,13 @@ export interface FileRouteTypes {
     | '/news/new'
     | '/shipments/$shipmentId'
     | '/shipments/new'
+    | '/shipping-procedure/$docId'
+    | '/shipping-procedure/new'
     | '/sop/$sopId'
     | '/sop/new'
     | '/news/'
     | '/shipments/'
+    | '/shipping-procedure/'
     | '/sop/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -205,10 +235,13 @@ export interface FileRouteTypes {
     | '/news/new'
     | '/shipments/$shipmentId'
     | '/shipments/new'
+    | '/shipping-procedure/$docId'
+    | '/shipping-procedure/new'
     | '/sop/$sopId'
     | '/sop/new'
     | '/news'
     | '/shipments'
+    | '/shipping-procedure'
     | '/sop'
   id:
     | '__root__'
@@ -224,10 +257,13 @@ export interface FileRouteTypes {
     | '/news/new'
     | '/shipments/$shipmentId'
     | '/shipments/new'
+    | '/shipping-procedure/$docId'
+    | '/shipping-procedure/new'
     | '/sop/$sopId'
     | '/sop/new'
     | '/news/'
     | '/shipments/'
+    | '/shipping-procedure/'
     | '/sop/'
   fileRoutesById: FileRoutesById
 }
@@ -244,10 +280,13 @@ export interface RootRouteChildren {
   NewsNewRoute: typeof NewsNewRoute
   ShipmentsShipmentIdRoute: typeof ShipmentsShipmentIdRoute
   ShipmentsNewRoute: typeof ShipmentsNewRoute
+  ShippingProcedureDocIdRoute: typeof ShippingProcedureDocIdRoute
+  ShippingProcedureNewRoute: typeof ShippingProcedureNewRoute
   SopSopIdRoute: typeof SopSopIdRoute
   SopNewRoute: typeof SopNewRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ShipmentsIndexRoute: typeof ShipmentsIndexRoute
+  ShippingProcedureIndexRoute: typeof ShippingProcedureIndexRoute
   SopIndexRoute: typeof SopIndexRoute
 }
 
@@ -302,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SopIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shipping-procedure/': {
+      id: '/shipping-procedure/'
+      path: '/shipping-procedure'
+      fullPath: '/shipping-procedure/'
+      preLoaderRoute: typeof ShippingProcedureIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shipments/': {
       id: '/shipments/'
       path: '/shipments'
@@ -328,6 +374,20 @@ declare module '@tanstack/react-router' {
       path: '/sop/$sopId'
       fullPath: '/sop/$sopId'
       preLoaderRoute: typeof SopSopIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-procedure/new': {
+      id: '/shipping-procedure/new'
+      path: '/shipping-procedure/new'
+      fullPath: '/shipping-procedure/new'
+      preLoaderRoute: typeof ShippingProcedureNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-procedure/$docId': {
+      id: '/shipping-procedure/$docId'
+      path: '/shipping-procedure/$docId'
+      fullPath: '/shipping-procedure/$docId'
+      preLoaderRoute: typeof ShippingProcedureDocIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shipments/new': {
@@ -388,10 +448,13 @@ const rootRouteChildren: RootRouteChildren = {
   NewsNewRoute: NewsNewRoute,
   ShipmentsShipmentIdRoute: ShipmentsShipmentIdRoute,
   ShipmentsNewRoute: ShipmentsNewRoute,
+  ShippingProcedureDocIdRoute: ShippingProcedureDocIdRoute,
+  ShippingProcedureNewRoute: ShippingProcedureNewRoute,
   SopSopIdRoute: SopSopIdRoute,
   SopNewRoute: SopNewRoute,
   NewsIndexRoute: NewsIndexRoute,
   ShipmentsIndexRoute: ShipmentsIndexRoute,
+  ShippingProcedureIndexRoute: ShippingProcedureIndexRoute,
   SopIndexRoute: SopIndexRoute,
 }
 export const routeTree = rootRouteImport
