@@ -12,7 +12,7 @@ import { Save, X, Send, FileEdit, Check, Loader2 } from "lucide-react";
 import { SopAttachments } from "@/components/sop-attachments";
 import { RichEditor } from "@/components/rich-editor";
 
-type SopStatus = "draft" | "published";
+type SopStatus = "draft" | "published" | "archived";
 
 interface ExistingSop {
   id: string;

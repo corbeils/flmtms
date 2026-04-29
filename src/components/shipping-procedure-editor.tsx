@@ -12,7 +12,7 @@ import { Save, X, Send, FileEdit, Check, Loader2 } from "lucide-react";
 import { ShippingProcedureAttachments } from "@/components/shipping-procedure-attachments";
 import { RichEditor } from "@/components/rich-editor";
 
-type DocStatus = "draft" | "published";
+type DocStatus = "draft" | "published" | "archived";
 
 interface ExistingDoc {
   id: string;
