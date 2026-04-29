@@ -77,6 +77,22 @@ function SopList() {
         )}
       </header>
 
+      <section>
+        <div className="mb-4">
+          <h2 className="text-xl font-semibold tracking-tight">General SOP files</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Shared documents that don't belong to a specific SOP (templates, references, forms…).
+          </p>
+        </div>
+        <Card className="p-6">
+          <SopAttachments
+            canEdit={isAdmin}
+            title="General files"
+            emptyHint="No general SOP files yet."
+          />
+        </Card>
+      </section>
+
       {isAdmin && (
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList>
