@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, FileText, ArrowRight } from "lucide-react";
+import { Plus, FileText, ArrowRight, FileEdit, Check } from "lucide-react";
 import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import { SopAttachments } from "@/components/sop-attachments";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/sop/")({
   component: SopList,
@@ -16,13 +18,17 @@ interface SopRow {
   id: string;
   title: string;
   excerpt: string | null;
+  status: "draft" | "published";
   created_at: string;
   updated_at: string;
 }
 
+type Filter = "all" | "published" | "draft";
+
 function SopList() {
   const [docs, setDocs] = useState<SopRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<Filter>("all");
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { roles, loading: rolesLoading } = useUserRoles();
   const isFives = roles.includes("fives");
@@ -41,7 +47,7 @@ function SopList() {
     (async () => {
       const { data } = await supabase
         .from("sop_documents")
-        .select("id, title, excerpt, created_at, updated_at")
+        .select("id, title, excerpt, status, created_at, updated_at")
         .order("created_at", { ascending: false });
       if (mounted) {
         setDocs((data as SopRow[]) ?? []);
@@ -71,9 +77,25 @@ function SopList() {
         )}
       </header>
 
-      {loading ? (
-        <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>
-      ) : docs.length === 0 ? (
+      {isAdmin && (
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+          <TabsList>
+            <TabsTrigger value="all">All ({docs.length})</TabsTrigger>
+            <TabsTrigger value="published">
+              Published ({docs.filter((d) => d.status === "published").length})
+            </TabsTrigger>
+            <TabsTrigger value="draft">
+              Drafts ({docs.filter((d) => d.status === "draft").length})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+
+      {(() => {
+        const visible = isAdmin && filter !== "all" ? docs.filter((d) => d.status === filter) : docs;
+        return loading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>
+        ) : visible.length === 0 ? (
         <Card className="p-12 text-center">
           <div className="mx-auto h-12 w-12 rounded-full bg-primary-soft text-primary flex items-center justify-center">
             <FileText className="h-6 w-6" />
