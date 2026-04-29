@@ -17,16 +17,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Set up listener FIRST
+    // Set up listener FIRST.
+    // Only swap the user object when the user id actually changes — token
+    // refreshes (e.g. when the tab regains focus) otherwise produce a brand
+    // new `user` object reference that retriggers every `useEffect([user])`
+    // downstream and unmounts forms that hold local state.
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
-      setUser(newSession?.user ?? null);
+      setUser((prev) => {
+        const next = newSession?.user ?? null;
+        if (prev?.id === next?.id) return prev;
+        return next;
+      });
     });
 
     // Then fetch existing session
     supabase.auth.getSession().then(({ data: { session: existing } }) => {
       setSession(existing);
-      setUser(existing?.user ?? null);
+      setUser((prev) => {
+        const next = existing?.user ?? null;
+        if (prev?.id === next?.id) return prev;
+        return next;
+      });
       setLoading(false);
     });
 
