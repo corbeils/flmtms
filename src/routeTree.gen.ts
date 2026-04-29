@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as RolesRouteImport } from './routes/roles'
+import { Route as CustomsTariffRouteImport } from './routes/customs-tariff'
 import { Route as CarriersRouteImport } from './routes/carriers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
@@ -34,6 +35,11 @@ const UsersRoute = UsersRouteImport.update({
 const RolesRoute = RolesRouteImport.update({
   id: '/roles',
   path: '/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomsTariffRoute = CustomsTariffRouteImport.update({
+  id: '/customs-tariff',
+  path: '/customs-tariff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CarriersRoute = CarriersRouteImport.update({
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/carriers': typeof CarriersRoute
+  '/customs-tariff': typeof CustomsTariffRoute
   '/roles': typeof RolesRoute
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/carriers': typeof CarriersRoute
+  '/customs-tariff': typeof CustomsTariffRoute
   '/roles': typeof RolesRoute
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/carriers': typeof CarriersRoute
+  '/customs-tariff': typeof CustomsTariffRoute
   '/roles': typeof RolesRoute
   '/users': typeof UsersRoute
   '/edit-shipment/$shipmentId': typeof EditShipmentShipmentIdRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/carriers'
+    | '/customs-tariff'
     | '/roles'
     | '/users'
     | '/edit-shipment/$shipmentId'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/carriers'
+    | '/customs-tariff'
     | '/roles'
     | '/users'
     | '/edit-shipment/$shipmentId'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/carriers'
+    | '/customs-tariff'
     | '/roles'
     | '/users'
     | '/edit-shipment/$shipmentId'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   CarriersRoute: typeof CarriersRoute
+  CustomsTariffRoute: typeof CustomsTariffRoute
   RolesRoute: typeof RolesRoute
   UsersRoute: typeof UsersRoute
   EditShipmentShipmentIdRoute: typeof EditShipmentShipmentIdRoute
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       path: '/roles'
       fullPath: '/roles'
       preLoaderRoute: typeof RolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customs-tariff': {
+      id: '/customs-tariff'
+      path: '/customs-tariff'
+      fullPath: '/customs-tariff'
+      preLoaderRoute: typeof CustomsTariffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/carriers': {
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   CarriersRoute: CarriersRoute,
+  CustomsTariffRoute: CustomsTariffRoute,
   RolesRoute: RolesRoute,
   UsersRoute: UsersRoute,
   EditShipmentShipmentIdRoute: EditShipmentShipmentIdRoute,
