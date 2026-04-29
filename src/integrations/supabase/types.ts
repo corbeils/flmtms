@@ -53,6 +53,42 @@ export type Database = {
         }
         Relationships: []
       }
+      customs_tariffs: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string
+          hs_canada: string | null
+          hs_international: string | null
+          hs_usa: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          hs_canada?: string | null
+          hs_international?: string | null
+          hs_usa?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          hs_canada?: string | null
+          hs_international?: string | null
+          hs_usa?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       news_posts: {
         Row: {
           author_id: string
