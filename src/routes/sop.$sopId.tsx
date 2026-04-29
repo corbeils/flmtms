@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Trash2, Send, FileEdit, Check } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, Send, FileEdit, Check, Archive, ArchiveRestore } from "lucide-react";
 import { useIsAdmin, useUserRoles } from "@/lib/use-is-admin";
 import { SopEditor } from "@/components/sop-editor";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ interface SopFull {
   title: string;
   excerpt: string | null;
   content: string;
-  status: "draft" | "published";
+  status: "draft" | "published" | "archived";
   created_at: string;
   updated_at: string;
   author_id: string;
@@ -88,6 +88,28 @@ function SopDetail() {
     load();
   };
 
+  const onArchive = async () => {
+    if (!doc) return;
+    const { error } = await supabase
+      .from("sop_documents")
+      .update({ status: "archived" })
+      .eq("id", doc.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("SOP archived");
+    load();
+  };
+
+  const onUnarchive = async () => {
+    if (!doc) return;
+    const { error } = await supabase
+      .from("sop_documents")
+      .update({ status: "draft" })
+      .eq("id", doc.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Restored to draft");
+    load();
+  };
+
   if (adminLoading || rolesLoading || !canView || loading) {
     return <div className="p-12 text-center text-sm text-muted-foreground">Loading…</div>;
   }
@@ -122,13 +144,23 @@ function SopDetail() {
         </Button>
         {isAdmin && (
           <div className="flex items-center gap-2 flex-wrap">
-            {doc.status === "draft" ? (
+            {doc.status === "draft" && (
               <Button size="sm" onClick={onPublish}>
                 <Send className="h-4 w-4 mr-2" />Publish
               </Button>
-            ) : (
+            )}
+            {doc.status === "published" && (
               <Button variant="outline" size="sm" onClick={onUnpublish}>
                 <FileEdit className="h-4 w-4 mr-2" />Revert to draft
+              </Button>
+            )}
+            {doc.status === "archived" ? (
+              <Button variant="outline" size="sm" onClick={onUnarchive}>
+                <ArchiveRestore className="h-4 w-4 mr-2" />Restore
+              </Button>
+            ) : (
+              <Button variant="outline" size="sm" onClick={onArchive}>
+                <Archive className="h-4 w-4 mr-2" />Archive
               </Button>
             )}
             <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
@@ -157,10 +189,14 @@ function SopDetail() {
 
       <header className="space-y-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          {doc.status === "draft" ? (
+          {doc.status === "draft" && (
             <Badge variant="secondary" className="gap-1"><FileEdit className="h-3 w-3" />Draft</Badge>
-          ) : (
+          )}
+          {doc.status === "published" && (
             <Badge className="gap-1"><Check className="h-3 w-3" />Published</Badge>
+          )}
+          {doc.status === "archived" && (
+            <Badge variant="muted" className="gap-1"><Archive className="h-3 w-3" />Archived</Badge>
           )}
           <span>Updated {new Date(doc.updated_at).toLocaleDateString()}</span>
         </div>
