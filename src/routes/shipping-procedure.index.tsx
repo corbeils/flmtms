@@ -134,22 +134,6 @@ function ShippingProcedureList() {
         </div>
       );
       })()}
-
-      <section className="pt-6 border-t">
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold tracking-tight">General shipping procedure files</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Shared documents that don't belong to a specific procedure (templates, references, forms…).
-          </p>
-        </div>
-        <Card className="p-6">
-          <ShippingProcedureAttachments
-            canEdit={isAdmin}
-            title="General files"
-            emptyHint="No general shipping procedure files yet."
-          />
-        </Card>
-      </section>
     </div>
   );
 }
