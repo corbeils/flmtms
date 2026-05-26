@@ -6,20 +6,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Save, X, Send, FileEdit, Check, Loader2 } from "lucide-react";
+import { Save, X, Loader2 } from "lucide-react";
 import { ShippingProcedureAttachments } from "@/components/shipping-procedure-attachments";
 import { RichEditor } from "@/components/rich-editor";
-
-type DocStatus = "draft" | "published" | "archived";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ProjectStatusBadge, PROJECT_STATUSES, getProjectStatusMeta, type ProjectStatus } from "@/lib/project-status";
 
 interface ExistingDoc {
   id: string;
   title: string;
   excerpt: string | null;
   content: string;
-  status?: DocStatus;
+  status?: ProjectStatus;
 }
 
 interface Props {
@@ -35,7 +34,7 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
   const [title, setTitle] = useState(doc?.title ?? "");
   const [excerpt, setExcerpt] = useState(doc?.excerpt ?? "");
   const [content, setContent] = useState(doc?.content ?? "");
-  const [status, setStatus] = useState<DocStatus>(doc?.status ?? "draft");
+  const [status, setStatus] = useState<ProjectStatus>(doc?.status ?? "planned");
   const [saving, setSaving] = useState(false);
   const [autoSaving, setAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -46,13 +45,12 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
       title: doc?.title ?? "",
       excerpt: doc?.excerpt ?? "",
       content: doc?.content ?? "",
+      status: doc?.status ?? "planned",
     }),
   );
   const isSavingRef = useRef(false);
 
-  const persist = async (
-    opts: { nextStatus?: DocStatus; manual?: boolean } = {},
-  ): Promise<string | null> => {
+  const persist = async (opts: { manual?: boolean } = {}): Promise<string | null> => {
     if (!user) return null;
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
@@ -66,7 +64,7 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
       title: trimmedTitle,
       excerpt: excerpt.trim() || null,
       content,
-      ...(opts.nextStatus ? { status: opts.nextStatus } : {}),
+      status,
     };
 
     try {
@@ -82,15 +80,11 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
       } else {
         const { data, error } = await supabase
           .from("shipping_procedure_documents")
-          .insert({
-            ...payload,
-            status: opts.nextStatus ?? "draft",
-            author_id: user.id,
-          })
+          .insert({ ...payload, author_id: user.id })
           .select("id")
           .single();
         if (error || !data) {
-          if (opts.manual) toast.error(error?.message ?? "Failed to create shipping procedure");
+          if (opts.manual) toast.error(error?.message ?? "Failed to create project");
           return null;
         }
         idRef.current = data.id;
@@ -100,9 +94,9 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
         title: payload.title,
         excerpt: payload.excerpt ?? "",
         content: payload.content,
+        status: payload.status,
       });
       setLastSavedAt(new Date());
-      if (opts.nextStatus) setStatus(opts.nextStatus);
       return idRef.current;
     } finally {
       isSavingRef.current = false;
@@ -117,6 +111,7 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
         title: title.trim(),
         excerpt: excerpt.trim() || "",
         content,
+        status,
       });
       if (current === lastSavedPayloadRef.current) return;
       setAutoSaving(true);
@@ -125,24 +120,14 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
     }, AUTOSAVE_INTERVAL_MS);
     return () => window.clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, title, excerpt, content]);
+  }, [user, title, excerpt, content, status]);
 
-  const onSaveDraft = async () => {
+  const onSave = async () => {
     setSaving(true);
     const id = await persist({ manual: true });
     setSaving(false);
     if (id) {
-      toast.success(doc ? "Draft updated" : "Draft saved");
-      onSaved(id);
-    }
-  };
-
-  const onPublish = async () => {
-    setSaving(true);
-    const id = await persist({ nextStatus: "published", manual: true });
-    setSaving(false);
-    if (id) {
-      toast.success("Shipping procedure published");
+      toast.success(doc ? "Project updated" : "Project saved");
       onSaved(id);
     }
   };
@@ -158,14 +143,10 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {doc ? "Edit shipping procedure" : "New shipping procedure"}
+            {doc ? "Edit project" : "New project"}
           </h1>
           <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-            {status === "draft" ? (
-              <Badge variant="secondary" className="gap-1"><FileEdit className="h-3 w-3" />Draft</Badge>
-            ) : (
-              <Badge className="gap-1"><Check className="h-3 w-3" />Published</Badge>
-            )}
+            <ProjectStatusBadge status={status} />
             {savedLabel && (
               <span className="inline-flex items-center gap-1">
                 {autoSaving && <Loader2 className="h-3 w-3 animate-spin" />}
@@ -177,14 +158,27 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
       </header>
 
       <Card className="p-6 space-y-5">
-        <div className="space-y-2">
-          <Label htmlFor="title">Title</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Procedure title"
-          />
+        <div className="grid gap-5 md:grid-cols-[1fr_200px]">
+          <div className="space-y-2">
+            <Label htmlFor="title">Title</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Project title"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Status</Label>
+            <Select value={status} onValueChange={(v) => setStatus(v as ProjectStatus)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {PROJECT_STATUSES.map((s) => (
+                  <SelectItem key={s} value={s}>{getProjectStatusMeta(s).label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -197,7 +191,7 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
           <RichEditor
             value={content}
             onChange={setContent}
-            placeholder="Write the full shipping procedure here…"
+            placeholder="Write the full project details here…"
           />
         </div>
 
@@ -207,16 +201,10 @@ export function ShippingProcedureEditor({ doc, onSaved, onCancel }: Props) {
               <X className="h-4 w-4 mr-2" />Cancel
             </Button>
           )}
-          <Button variant="outline" onClick={onSaveDraft} disabled={saving}>
+          <Button onClick={onSave} disabled={saving}>
             <Save className="h-4 w-4 mr-2" />
-            {saving ? "Saving…" : status === "published" ? "Save changes" : "Save draft"}
+            {saving ? "Saving…" : "Save"}
           </Button>
-          {status === "draft" && (
-            <Button onClick={onPublish} disabled={saving}>
-              <Send className="h-4 w-4 mr-2" />
-              {saving ? "Publishing…" : "Publish"}
-            </Button>
-          )}
         </div>
       </Card>
 
