@@ -140,7 +140,7 @@ function AppShell() {
           {(isAdmin || (!fivesLoading && isFives)) && (
             <>
               <SidebarLink to="/sop" icon={<BookOpen className="h-4 w-4" />} label="SOP" />
-              <SidebarLink to="/shipping-procedure" icon={<Ship className="h-4 w-4" />} label="Shipping Procedure" />
+              <SidebarLink to="/shipping-procedure" icon={<Ship className="h-4 w-4" />} label="Project" />
               <SidebarLink to="/customs-tariff" icon={<FileSpreadsheet className="h-4 w-4" />} label="Customs Tariff" />
             </>
           )}
