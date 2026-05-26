@@ -231,10 +231,6 @@ function CarriersPage() {
         )}
       </Card>
 
-      <p className="text-xs text-muted-foreground">
-        Note: Carriers added here populate the catalog. Assigning them to shipments requires a future schema migration —
-        the existing 5 default carriers remain the ones selectable in shipment forms today.
-      </p>
     </div>
   );
 }
