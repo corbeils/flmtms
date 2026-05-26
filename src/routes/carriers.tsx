@@ -15,7 +15,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Archive, ArchiveRestore, Trash2, Lock, Pencil, Users, X } from "lucide-react";
+import { Plus, Archive, ArchiveRestore, Trash2, Pencil, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { MODE_LABEL, MODE_OPTIONS, type ShipmentMode } from "@/lib/shipment-meta";
 import { listUsers, listCarrierUsers, addCarrierAccess, removeCarrierAccess } from "@/lib/admin-server";
