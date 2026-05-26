@@ -15,7 +15,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Archive, ArchiveRestore, Trash2, Lock, Pencil, Users, X } from "lucide-react";
+import { Plus, Archive, ArchiveRestore, Trash2, Pencil, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { MODE_LABEL, MODE_OPTIONS, type ShipmentMode } from "@/lib/shipment-meta";
 import { listUsers, listCarrierUsers, addCarrierAccess, removeCarrierAccess } from "@/lib/admin-server";
@@ -120,7 +120,7 @@ function CarriersPage() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Carriers</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Manage the carrier catalog. Default carriers are locked and used by built-in integrations.
+            Manage the carrier catalog.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -159,9 +159,6 @@ function CarriersPage() {
                 <div key={c.id} className="px-6 py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-sm">
                   <div className="md:col-span-3 flex items-center gap-2">
                     <span className="font-medium">{c.name}</span>
-                    {c.is_default && (
-                      <Badge variant="muted" title="Built-in carrier"><Lock className="h-3 w-3 mr-1" />Default</Badge>
-                    )}
                   </div>
                   <div className="md:col-span-2 font-mono text-xs text-muted-foreground">{c.code}</div>
                   <div className="md:col-span-4 flex flex-wrap gap-1">
@@ -196,12 +193,12 @@ function CarriersPage() {
                       )}
                     </Dialog>
 
-                    {!c.is_default && !c.archived_at && (
+                    {!c.archived_at && (
                       <Button size="sm" variant="outline" onClick={() => handleArchive(c)} title="Archive">
                         <Archive className="h-3.5 w-3.5" />
                       </Button>
                     )}
-                    {!c.is_default && c.archived_at && (
+                    {c.archived_at && (
                       <Button size="sm" variant="outline" onClick={() => handleRestore(c)} title="Restore">
                         <ArchiveRestore className="h-3.5 w-3.5" />
                       </Button>
@@ -215,9 +212,8 @@ function CarriersPage() {
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>Delete {c.name}?</AlertDialogTitle>
-                          <AlertDialogDescription>
+                         <AlertDialogDescription>
                             This permanently removes the carrier from the catalog.
-                            {c.is_default && " This is a default carrier — built-in integrations relying on it may stop working."}
                             {" "}If shipments still reference this carrier, deletion will be blocked.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
@@ -277,13 +273,12 @@ function CarrierFormDialog({
     setSaving(true);
     try {
       if (isEdit && initial) {
-        const payload: { name: string; supported_modes: ShipmentMode[]; tracking_url_template: string | null; code?: string } = {
+        const { error } = await supabase.from("carriers").update({
           name: trimmedName,
           supported_modes: modes,
           tracking_url_template: trimmedTpl || null,
-        };
-        if (!initial.is_default) payload.code = trimmedCode;
-        const { error } = await supabase.from("carriers").update(payload).eq("id", initial.id);
+          code: trimmedCode,
+        }).eq("id", initial.id);
         if (error) throw error;
         toast.success(`Updated ${trimmedName}`);
       } else {
@@ -310,9 +305,7 @@ function CarrierFormDialog({
       <DialogHeader>
         <DialogTitle>{isEdit ? `Edit ${initial?.name}` : "New carrier"}</DialogTitle>
         <DialogDescription>
-          {initial?.is_default
-            ? "This is a default carrier. You can edit the display name and supported modes only."
-            : "Define a carrier code, display name and the modes it supports."}
+          Define a carrier code, display name and the modes it supports.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -326,7 +319,6 @@ function CarrierFormDialog({
             id="carrier-code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            disabled={initial?.is_default}
             placeholder="e.g. dhl"
             required
           />
