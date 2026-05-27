@@ -81,7 +81,13 @@ function NewShipment() {
   const { isCarrierOnly, carriers: accessibleCarriers } = useIsCarrierOnly();
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers();
   const navigate = useNavigate();
-  const [form, setForm] = useState<FormState>(initial);
+  const search = useSearch({ from: "/shipments/new" });
+  const fromLoadboard = search.loadboard === 1;
+  const [form, setForm] = useState<FormState>(() => ({
+    ...initial,
+    ship_date: search.date ?? "",
+  }));
+  const [showInLoadboard, setShowInLoadboard] = useState<boolean>(fromLoadboard);
   const [saving, setSaving] = useState(false);
 
   // Auto-set carrier for carrier-only users (use their first accessible carrier)
