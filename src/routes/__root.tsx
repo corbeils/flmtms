@@ -131,6 +131,7 @@ function AppShell() {
           {!fivesLoading && !isFives && (
             <SidebarLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New shipment" />
           )}
+          <SidebarLink to="/loadboard" icon={<CalendarRange className="h-4 w-4" />} label="Loadboard" />
           {isAdmin && (
             <>
               <SidebarLink to="/carriers" icon={<Truck className="h-4 w-4" />} label="Carriers" />
