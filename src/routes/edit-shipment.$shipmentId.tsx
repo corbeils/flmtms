@@ -207,6 +207,7 @@ function EditShipment() {
       hs_code: d.hs_code || null,
       cargo_description: d.cargo_description || null,
       notes: d.notes || null,
+      show_in_loadboard: showInLoadboard,
     };
     const { error } = await supabase.from("shipments").update(payload as never).eq("id", shipmentId);
     setSaving(false);
