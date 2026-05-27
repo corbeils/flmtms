@@ -22,6 +22,10 @@ import { useCarriers } from "@/lib/use-carriers";
 
 export const Route = createFileRoute("/shipments/new")({
   component: NewShipment,
+  validateSearch: (s: Record<string, unknown>) => ({
+    loadboard: s.loadboard === 1 || s.loadboard === "1" ? 1 : undefined,
+    date: typeof s.date === "string" ? s.date : undefined,
+  }),
   head: () => ({ meta: [{ title: "New shipment — FIVES LINÉ TMS" }] }),
 });
 
