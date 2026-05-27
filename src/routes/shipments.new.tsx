@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +22,10 @@ import { useCarriers } from "@/lib/use-carriers";
 
 export const Route = createFileRoute("/shipments/new")({
   component: NewShipment,
+  validateSearch: (s: Record<string, unknown>) => ({
+    loadboard: s.loadboard === 1 || s.loadboard === "1" ? 1 : undefined,
+    date: typeof s.date === "string" ? s.date : undefined,
+  }),
   head: () => ({ meta: [{ title: "New shipment — FIVES LINÉ TMS" }] }),
 });
 
@@ -76,7 +81,13 @@ function NewShipment() {
   const { isCarrierOnly, carriers: accessibleCarriers } = useIsCarrierOnly();
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers();
   const navigate = useNavigate();
-  const [form, setForm] = useState<FormState>(initial);
+  const search = useSearch({ from: "/shipments/new" });
+  const fromLoadboard = search.loadboard === 1;
+  const [form, setForm] = useState<FormState>(() => ({
+    ...initial,
+    ship_date: search.date ?? "",
+  }));
+  const [showInLoadboard, setShowInLoadboard] = useState<boolean>(fromLoadboard);
   const [saving, setSaving] = useState(false);
 
   // Auto-set carrier for carrier-only users (use their first accessible carrier)
@@ -134,6 +145,7 @@ function NewShipment() {
       hs_code: d.hs_code || null,
       cargo_description: d.cargo_description || null,
       notes: d.notes || null,
+      show_in_loadboard: showInLoadboard,
     };
     const { data, error } = await supabase.from("shipments").insert(payload as never).select("id").single();
     setSaving(false);
@@ -170,6 +182,16 @@ function NewShipment() {
           <Field label="Customer contact" full>
             <Input value={form.customer_contact} onChange={(e) => set("customer_contact", e.target.value)} placeholder="name@customer.com" />
           </Field>
+          <div className="sm:col-span-2 flex items-center gap-2 pt-2">
+            <Checkbox
+              id="show_in_loadboard"
+              checked={showInLoadboard}
+              onCheckedChange={(v) => setShowInLoadboard(v === true)}
+            />
+            <Label htmlFor="show_in_loadboard" className="cursor-pointer">
+              Afficher dans le Loadboard
+            </Label>
+          </div>
         </Section>
 
         <Section title="Carrier & service" description="How the shipment moves">

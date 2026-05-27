@@ -89,53 +89,6 @@ export type Database = {
         }
         Relationships: []
       }
-      loads: {
-        Row: {
-          carrier_code: string
-          created_at: string
-          created_by: string
-          id: string
-          notes: string | null
-          reference: string
-          scheduled_date: string
-          shipment_id: string | null
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          carrier_code: string
-          created_at?: string
-          created_by: string
-          id?: string
-          notes?: string | null
-          reference: string
-          scheduled_date: string
-          shipment_id?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          carrier_code?: string
-          created_at?: string
-          created_by?: string
-          id?: string
-          notes?: string | null
-          reference?: string
-          scheduled_date?: string
-          shipment_id?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "loads_shipment_id_fkey"
-            columns: ["shipment_id"]
-            isOneToOne: false
-            referencedRelation: "shipments"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       news_posts: {
         Row: {
           author_id: string
@@ -355,6 +308,7 @@ export type Database = {
           reference: string
           service_level: string | null
           ship_date: string | null
+          show_in_loadboard: boolean
           status: Database["public"]["Enums"]["shipment_status"]
           tracking_number: string | null
           updated_at: string
@@ -399,6 +353,7 @@ export type Database = {
           reference: string
           service_level?: string | null
           ship_date?: string | null
+          show_in_loadboard?: boolean
           status?: Database["public"]["Enums"]["shipment_status"]
           tracking_number?: string | null
           updated_at?: string
@@ -443,6 +398,7 @@ export type Database = {
           reference?: string
           service_level?: string | null
           ship_date?: string | null
+          show_in_loadboard?: boolean
           status?: Database["public"]["Enums"]["shipment_status"]
           tracking_number?: string | null
           updated_at?: string

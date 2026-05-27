@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -81,6 +82,7 @@ function EditShipment() {
   const isBti = accessibleCarriers.includes("transport_bti");
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers(true);
   const [form, setForm] = useState<FormState>(empty);
+  const [showInLoadboard, setShowInLoadboard] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -158,6 +160,7 @@ function EditShipment() {
         cargo_description: data.cargo_description ?? "",
         notes: data.notes ?? "",
       });
+      setShowInLoadboard(((data as { show_in_loadboard?: boolean }).show_in_loadboard ?? false) === true);
       setLoading(false);
     })();
     return () => { cancelled = true; };
@@ -204,6 +207,7 @@ function EditShipment() {
       hs_code: d.hs_code || null,
       cargo_description: d.cargo_description || null,
       notes: d.notes || null,
+      show_in_loadboard: showInLoadboard,
     };
     const { error } = await supabase.from("shipments").update(payload as never).eq("id", shipmentId);
     setSaving(false);
@@ -268,6 +272,16 @@ function EditShipment() {
           <Field label="Customer contact" full>
             <Input value={form.customer_contact} onChange={(e) => set("customer_contact", e.target.value)} />
           </Field>
+          <div className="sm:col-span-2 flex items-center gap-2 pt-2">
+            <Checkbox
+              id="show_in_loadboard"
+              checked={showInLoadboard}
+              onCheckedChange={(v) => setShowInLoadboard(v === true)}
+            />
+            <Label htmlFor="show_in_loadboard" className="cursor-pointer">
+              Afficher dans le Loadboard
+            </Label>
+          </div>
         </Section>
 
         <Section title="Carrier & service" description="How the shipment moves">
