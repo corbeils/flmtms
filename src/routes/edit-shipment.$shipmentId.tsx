@@ -82,6 +82,7 @@ function EditShipment() {
   const isBti = accessibleCarriers.includes("transport_bti");
   const { options: carrierOptions, labelMap: carrierMap } = useCarriers(true);
   const [form, setForm] = useState<FormState>(empty);
+  const [showInLoadboard, setShowInLoadboard] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notFound, setNotFound] = useState(false);
