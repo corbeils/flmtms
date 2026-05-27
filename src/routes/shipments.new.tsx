@@ -145,6 +145,7 @@ function NewShipment() {
       hs_code: d.hs_code || null,
       cargo_description: d.cargo_description || null,
       notes: d.notes || null,
+      show_in_loadboard: showInLoadboard,
     };
     const { data, error } = await supabase.from("shipments").insert(payload as never).select("id").single();
     setSaving(false);
