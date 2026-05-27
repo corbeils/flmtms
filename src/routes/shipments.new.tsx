@@ -182,6 +182,16 @@ function NewShipment() {
           <Field label="Customer contact" full>
             <Input value={form.customer_contact} onChange={(e) => set("customer_contact", e.target.value)} placeholder="name@customer.com" />
           </Field>
+          <div className="sm:col-span-2 flex items-center gap-2 pt-2">
+            <Checkbox
+              id="show_in_loadboard"
+              checked={showInLoadboard}
+              onCheckedChange={(v) => setShowInLoadboard(v === true)}
+            />
+            <Label htmlFor="show_in_loadboard" className="cursor-pointer">
+              Afficher dans le Loadboard
+            </Label>
+          </div>
         </Section>
 
         <Section title="Carrier & service" description="How the shipment moves">
