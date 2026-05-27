@@ -160,6 +160,7 @@ function EditShipment() {
         cargo_description: data.cargo_description ?? "",
         notes: data.notes ?? "",
       });
+      setShowInLoadboard(((data as { show_in_loadboard?: boolean }).show_in_loadboard ?? false) === true);
       setLoading(false);
     })();
     return () => { cancelled = true; };
