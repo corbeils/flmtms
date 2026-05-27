@@ -1,69 +1,47 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin, useIsFives } from "@/lib/use-is-admin";
-import { useAuth } from "@/lib/auth";
 import { useCarriers } from "@/lib/use-carriers";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, Plus, Trash2, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { STATUS_LABEL, type ShipmentStatus } from "@/lib/shipment-meta";
 
 export const Route = createFileRoute("/loadboard")({
   head: () => ({
     meta: [
       { title: "Loadboard — FIVES LINÉ TMS" },
-      { name: "description", content: "Calendrier des loads avec drag-and-drop." },
+      { name: "description", content: "Calendrier des expéditions marquées Loadboard." },
     ],
   }),
   component: LoadboardPage,
 });
 
-type LoadStatus = "planned" | "in_transit" | "delivered" | "canceled";
-
-interface Load {
+interface LoadShipment {
   id: string;
   reference: string;
-  carrier_code: string;
-  scheduled_date: string; // yyyy-mm-dd
-  status: LoadStatus;
-  notes: string | null;
-  shipment_id: string | null;
+  carrier: string;
+  ship_date: string;
+  status: ShipmentStatus;
+  customer_name: string | null;
 }
 
-const STATUS_META: Record<LoadStatus, { label: string; className: string }> = {
-  planned: { label: "Planned", className: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30" },
-  in_transit: { label: "In transit", className: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30" },
-  delivered: { label: "Delivered", className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30" },
-  canceled: { label: "Canceled", className: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30" },
+const STATUS_COLORS: Partial<Record<ShipmentStatus, string>> = {
+  draft: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",
+  booked: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
+  picked_up: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
+  in_transit: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+  customs: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
+  out_for_delivery: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+  delivered: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+  exception: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+  cancelled: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 border-zinc-500/30",
 };
+
+const colorFor = (s: ShipmentStatus) =>
+  STATUS_COLORS[s] ?? "bg-slate-500/15 text-slate-700 border-slate-500/30";
 
 function ymd(d: Date) {
   const y = d.getFullYear();
@@ -73,9 +51,8 @@ function ymd(d: Date) {
 }
 
 function startOfMonthGrid(d: Date) {
-  // Monday-first grid
   const first = new Date(d.getFullYear(), d.getMonth(), 1);
-  const dayOfWeek = (first.getDay() + 6) % 7; // 0 = Monday
+  const dayOfWeek = (first.getDay() + 6) % 7;
   const start = new Date(first);
   start.setDate(first.getDate() - dayOfWeek);
   return start;
@@ -91,63 +68,49 @@ function buildMonthCells(d: Date): Date[] {
 }
 
 function LoadboardPage() {
-  const router = useRouter();
-  const { user } = useAuth();
+  const navigate = useNavigate();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isFives, loading: fivesLoading } = useIsFives();
-  const { labelMap, options: carrierOptions } = useCarriers(true);
+  const { labelMap } = useCarriers(true);
 
   const [cursor, setCursor] = useState(() => new Date());
-  const [loads, setLoads] = useState<Load[]>([]);
+  const [shipments, setShipments] = useState<LoadShipment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Load | null>(null);
-  const [defaultDate, setDefaultDate] = useState<string>("");
-  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverDay, setDragOverDay] = useState<string | null>(null);
 
   const canWrite = isAdmin;
   const accessLoading = adminLoading || fivesLoading;
 
-  // Guard
-  useEffect(() => {
-    if (accessLoading) return;
-    if (!isAdmin && !isFives) {
-      // carrier-only / dispatcher users — also allowed only if they have carrier access (handled by RLS).
-      // We still let the route render; RLS will filter rows.
-    }
-  }, [accessLoading, isAdmin, isFives]);
-
-  const loadLoads = async () => {
+  const load = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("loads" as any)
-      .select("id, reference, carrier_code, scheduled_date, status, notes, shipment_id")
-      .order("scheduled_date", { ascending: true });
-    if (error) {
-      toast.error(error.message);
-    } else {
-      setLoads((data ?? []) as unknown as Load[]);
-    }
+      .from("shipments")
+      .select("id, reference, carrier, ship_date, status, customer_name, show_in_loadboard" as any)
+      .eq("show_in_loadboard" as any, true)
+      .not("ship_date", "is", null)
+      .order("ship_date", { ascending: true });
+    if (error) toast.error(error.message);
+    else setShipments(((data ?? []) as unknown) as LoadShipment[]);
     setLoading(false);
   };
 
   useEffect(() => {
-    void loadLoads();
+    void load();
   }, []);
 
   const cells = useMemo(() => buildMonthCells(cursor), [cursor]);
 
-  const loadsByDay = useMemo(() => {
-    const m = new Map<string, Load[]>();
-    for (const l of loads) {
-      const arr = m.get(l.scheduled_date) ?? [];
-      arr.push(l);
-      m.set(l.scheduled_date, arr);
+  const byDay = useMemo(() => {
+    const m = new Map<string, LoadShipment[]>();
+    for (const s of shipments) {
+      if (!s.ship_date) continue;
+      const arr = m.get(s.ship_date) ?? [];
+      arr.push(s);
+      m.set(s.ship_date, arr);
     }
     return m;
-  }, [loads]);
+  }, [shipments]);
 
   const todayKey = ymd(new Date());
   const monthLabel = cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -157,42 +120,27 @@ function LoadboardPage() {
     const id = draggingId;
     setDraggingId(null);
     if (!id || !canWrite) return;
-    const load = loads.find((l) => l.id === id);
-    if (!load || load.scheduled_date === day) return;
-    // optimistic
-    setLoads((prev) => prev.map((l) => (l.id === id ? { ...l, scheduled_date: day } : l)));
-    const { error } = await supabase
-      .from("loads" as any)
-      .update({ scheduled_date: day })
-      .eq("id", id);
+    const s = shipments.find((x) => x.id === id);
+    if (!s || s.ship_date === day) return;
+    setShipments((prev) => prev.map((x) => (x.id === id ? { ...x, ship_date: day } : x)));
+    const { error } = await supabase.from("shipments").update({ ship_date: day }).eq("id", id);
     if (error) {
       toast.error(error.message);
-      void loadLoads();
+      void load();
     } else {
-      toast.success("Load déplacé");
+      toast.success("Expédition déplacée");
     }
+  };
+
+  const goToShipment = (id: string) => {
+    navigate({ to: "/shipments/$shipmentId", params: { shipmentId: id } });
   };
 
   const openCreate = (day?: string) => {
-    setEditing(null);
-    setDefaultDate(day ?? ymd(new Date()));
-    setDialogOpen(true);
-  };
-
-  const openEdit = (l: Load) => {
-    setEditing(l);
-    setDialogOpen(true);
-  };
-
-  const handleDelete = async () => {
-    if (!deletingId) return;
-    const { error } = await supabase.from("loads" as any).delete().eq("id", deletingId);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Load supprimé");
-      setLoads((prev) => prev.filter((l) => l.id !== deletingId));
-    }
-    setDeletingId(null);
+    navigate({
+      to: "/shipments/new",
+      search: { loadboard: 1, date: day ?? ymd(new Date()) } as any,
+    });
   };
 
   if (accessLoading) {
@@ -210,8 +158,8 @@ function LoadboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Loadboard</h1>
           <p className="text-sm text-muted-foreground">
             {canWrite
-              ? "Glissez les loads pour changer leur date."
-              : "Lecture seule — visualisez les loads planifiés."}
+              ? "Glissez une expédition pour changer sa date. Cliquez pour ouvrir la fiche."
+              : "Lecture seule — cliquez sur une expédition pour ouvrir sa fiche."}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -227,7 +175,7 @@ function LoadboardPage() {
           </Button>
           {canWrite && (
             <Button size="sm" onClick={() => openCreate()}>
-              <Plus className="h-4 w-4 mr-1" /> Nouveau load
+              <Plus className="h-4 w-4 mr-1" /> Nouvelle expédition
             </Button>
           )}
         </div>
@@ -243,12 +191,12 @@ function LoadboardPage() {
           const key = ymd(cell);
           const inMonth = cell.getMonth() === cursor.getMonth();
           const isToday = key === todayKey;
-          const dayLoads = loadsByDay.get(key) ?? [];
+          const dayItems = byDay.get(key) ?? [];
           const isOver = dragOverDay === key;
           return (
             <div
               key={key}
-              className={`bg-background min-h-[110px] p-1.5 flex flex-col gap-1 transition-colors ${
+              className={`group bg-background min-h-[110px] p-1.5 flex flex-col gap-1 transition-colors ${
                 inMonth ? "" : "bg-muted/30 text-muted-foreground"
               } ${isOver ? "ring-2 ring-primary ring-inset bg-primary/5" : ""}`}
               onDragOver={(e) => {
@@ -277,267 +225,48 @@ function LoadboardPage() {
                 {canWrite && inMonth && (
                   <button
                     onClick={() => openCreate(key)}
-                    className="opacity-0 hover:opacity-100 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-                    title="Add load"
+                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-opacity"
+                    title="Add shipment"
                   >
                     <Plus className="h-3 w-3" />
                   </button>
                 )}
               </div>
               <div className="flex flex-col gap-1 overflow-hidden">
-                {dayLoads.map((l) => {
-                  const meta = STATUS_META[l.status];
-                  return (
-                    <div
-                      key={l.id}
-                      draggable={canWrite}
-                      onDragStart={() => setDraggingId(l.id)}
-                      onDragEnd={() => {
-                        setDraggingId(null);
-                        setDragOverDay(null);
-                      }}
-                      onClick={() => canWrite && openEdit(l)}
-                      className={`rounded border px-1.5 py-1 text-[11px] leading-tight ${meta.className} ${
-                        canWrite ? "cursor-grab active:cursor-grabbing hover:opacity-80" : ""
-                      }`}
-                      title={`${l.reference} — ${labelMap[l.carrier_code] ?? l.carrier_code}`}
-                    >
-                      <div className="font-medium truncate">{l.reference}</div>
-                      <div className="truncate opacity-80">{labelMap[l.carrier_code] ?? l.carrier_code}</div>
-                    </div>
-                  );
-                })}
+                {dayItems.map((s) => (
+                  <div
+                    key={s.id}
+                    draggable={canWrite}
+                    onDragStart={() => setDraggingId(s.id)}
+                    onDragEnd={() => {
+                      setDraggingId(null);
+                      setDragOverDay(null);
+                    }}
+                    onClick={() => goToShipment(s.id)}
+                    className={`rounded border px-1.5 py-1 text-[11px] leading-tight cursor-pointer hover:opacity-80 ${colorFor(
+                      s.status,
+                    )} ${canWrite ? "active:cursor-grabbing" : ""}`}
+                    title={`${s.reference} — ${labelMap[s.carrier] ?? s.carrier} — ${STATUS_LABEL[s.status] ?? s.status}`}
+                  >
+                    <div className="font-medium truncate">{s.reference}</div>
+                    <div className="truncate opacity-80">{labelMap[s.carrier] ?? s.carrier}</div>
+                  </div>
+                ))}
               </div>
             </div>
           );
         })}
       </div>
 
-      {loading && (
-        <div className="mt-4 text-xs text-muted-foreground">Chargement…</div>
-      )}
+      {loading && <div className="mt-4 text-xs text-muted-foreground">Chargement…</div>}
 
-      {/* Legend */}
       <div className="flex flex-wrap gap-2 mt-4">
-        {(Object.keys(STATUS_META) as LoadStatus[]).map((s) => (
-          <Badge key={s} variant="outline" className={STATUS_META[s].className}>
-            {STATUS_META[s].label}
+        {(Object.keys(STATUS_COLORS) as ShipmentStatus[]).map((s) => (
+          <Badge key={s} variant="outline" className={colorFor(s)}>
+            {STATUS_LABEL[s] ?? s}
           </Badge>
         ))}
       </div>
-
-      {canWrite && (
-        <LoadDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          editing={editing}
-          defaultDate={defaultDate}
-          carrierOptions={carrierOptions}
-          userId={user?.id ?? ""}
-          onSaved={(saved, mode) => {
-            setLoads((prev) =>
-              mode === "create"
-                ? [...prev, saved]
-                : prev.map((l) => (l.id === saved.id ? saved : l)),
-            );
-            setDialogOpen(false);
-          }}
-          onRequestDelete={(id) => {
-            setDialogOpen(false);
-            setDeletingId(id);
-          }}
-        />
-      )}
-
-      <AlertDialog open={!!deletingId} onOpenChange={(o) => !o && setDeletingId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Supprimer ce load ?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cette action est irréversible.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Supprimer</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
-  );
-}
-
-function LoadDialog({
-  open,
-  onOpenChange,
-  editing,
-  defaultDate,
-  carrierOptions,
-  userId,
-  onSaved,
-  onRequestDelete,
-}: {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
-  editing: Load | null;
-  defaultDate: string;
-  carrierOptions: [string, string][];
-  userId: string;
-  onSaved: (l: Load, mode: "create" | "update") => void;
-  onRequestDelete: (id: string) => void;
-}) {
-  const [reference, setReference] = useState("");
-  const [carrierCode, setCarrierCode] = useState("");
-  const [scheduledDate, setScheduledDate] = useState("");
-  const [status, setStatus] = useState<LoadStatus>("planned");
-  const [notes, setNotes] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    if (editing) {
-      setReference(editing.reference);
-      setCarrierCode(editing.carrier_code);
-      setScheduledDate(editing.scheduled_date);
-      setStatus(editing.status);
-      setNotes(editing.notes ?? "");
-    } else {
-      setReference("");
-      setCarrierCode(carrierOptions[0]?.[0] ?? "");
-      setScheduledDate(defaultDate);
-      setStatus("planned");
-      setNotes("");
-    }
-  }, [open, editing, defaultDate, carrierOptions]);
-
-  const handleSubmit = async () => {
-    if (!reference.trim() || !carrierCode || !scheduledDate) {
-      toast.error("Référence, transporteur et date sont requis.");
-      return;
-    }
-    setSaving(true);
-    if (editing) {
-      const { data, error } = await supabase
-        .from("loads" as any)
-        .update({
-          reference: reference.trim(),
-          carrier_code: carrierCode,
-          scheduled_date: scheduledDate,
-          status,
-          notes: notes.trim() || null,
-        })
-        .eq("id", editing.id)
-        .select("id, reference, carrier_code, scheduled_date, status, notes, shipment_id")
-        .single();
-      setSaving(false);
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      toast.success("Load mis à jour");
-      onSaved(data as unknown as Load, "update");
-    } else {
-      const { data, error } = await supabase
-        .from("loads" as any)
-        .insert({
-          reference: reference.trim(),
-          carrier_code: carrierCode,
-          scheduled_date: scheduledDate,
-          status,
-          notes: notes.trim() || null,
-          created_by: userId,
-        })
-        .select("id, reference, carrier_code, scheduled_date, status, notes, shipment_id")
-        .single();
-      setSaving(false);
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      toast.success("Load créé");
-      onSaved(data as unknown as Load, "create");
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{editing ? "Modifier le load" : "Nouveau load"}</DialogTitle>
-        </DialogHeader>
-        <div className="grid gap-4 py-2">
-          <div className="grid gap-1.5">
-            <Label htmlFor="reference">Référence</Label>
-            <Input id="reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="LD-0001" />
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Transporteur</Label>
-            <Select value={carrierCode} onValueChange={setCarrierCode}>
-              <SelectTrigger>
-                <SelectValue placeholder="Choisir un transporteur" />
-              </SelectTrigger>
-              <SelectContent>
-                {carrierOptions.map(([code, name]) => (
-                  <SelectItem key={code} value={code}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5">
-              <Label htmlFor="date">Date</Label>
-              <Input id="date" type="date" value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} />
-            </div>
-            <div className="grid gap-1.5">
-              <Label>Statut</Label>
-              <Select value={status} onValueChange={(v) => setStatus(v as LoadStatus)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(STATUS_META) as LoadStatus[]).map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {STATUS_META[s].label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="notes">Notes</Label>
-            <Textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
-        </div>
-        <DialogFooter className="gap-2 sm:gap-2">
-          {editing && (
-            <Button
-              type="button"
-              variant="destructive"
-              className="mr-auto"
-              onClick={() => onRequestDelete(editing.id)}
-            >
-              <Trash2 className="h-4 w-4 mr-1" /> Supprimer
-            </Button>
-          )}
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
-          </Button>
-          <Button onClick={handleSubmit} disabled={saving}>
-            {editing ? (
-              <>
-                <Pencil className="h-4 w-4 mr-1" /> Enregistrer
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4 mr-1" /> Créer
-              </>
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
