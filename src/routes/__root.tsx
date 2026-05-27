@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Package, Plus, LogOut, Users, Truck, ShieldCheck, BookOpen, FileSpreadsheet, Ship } from "lucide-react";
+import { LayoutDashboard, Package, Plus, LogOut, Users, Truck, ShieldCheck, BookOpen, FileSpreadsheet, Ship, CalendarRange } from "lucide-react";
 import { useIsAdmin, useIsFives } from "@/lib/use-is-admin";
 import appCss from "../styles.css?url";
 import fivesLogo from "@/assets/fives-logo.png";
@@ -131,6 +131,7 @@ function AppShell() {
           {!fivesLoading && !isFives && (
             <SidebarLink to="/shipments/new" icon={<Plus className="h-4 w-4" />} label="New shipment" />
           )}
+          <SidebarLink to="/loadboard" icon={<CalendarRange className="h-4 w-4" />} label="Loadboard" />
           {isAdmin && (
             <>
               <SidebarLink to="/carriers" icon={<Truck className="h-4 w-4" />} label="Carriers" />
